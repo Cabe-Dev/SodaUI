@@ -2468,7 +2468,8 @@ function Soda:_BuildWindow(cfg)
     --==============================================================--
     --                         KEY SYSTEM UI                        --
     --==============================================================--
-    -- Shown when KeySys = true AND KeySystem has a Key list and/or at least one API service.
+    -- Like WindUI: shown when the window has a KeySystem table with a Key list and/or at least
+    -- one API service. Remove KeySystem (or set KeySys = false) to turn it off.
     local keyCfg = cfg.KeySystem
     local staticKeys = {}
     if type(keyCfg) == "table" then
@@ -2478,7 +2479,7 @@ function Soda:_BuildWindow(cfg)
             for _, v in ipairs(k) do table.insert(staticKeys, tostring(v)) end
         end
     end
-    local keyEnabled = cfg.KeySys == true and type(keyCfg) == "table"
+    local keyEnabled = cfg.KeySys ~= false and type(keyCfg) == "table"
         and (#staticKeys > 0 or (type(keyCfg.API) == "table" and #keyCfg.API > 0))
 
     local function ShowKeySystem()
@@ -2596,7 +2597,7 @@ function Soda:_BuildWindow(cfg)
             Text = keyCfg.Title or "Key System", Font = Enum.Font.GothamBold, TextSize = 16,
         })
         local names = {}
-        for _, a in ipairs(apis) do table.insert(names, a.Def.Name or "Service") end
+        for _, a in ipairs(apis) do table.insert(names, a.Entry.Title or a.Def.Name or "Service") end
         Label({
             Parent = Panel, Position = UDim2.fromOffset(cx + 70, 41), Size = UDim2.fromOffset(CW - 90, 16),
             Text = #names > 0 and table.concat(names, " · ") or TitleText, TextSize = 12, TextColor3 = Theme.SubText,
@@ -2637,16 +2638,17 @@ function Soda:_BuildWindow(cfg)
                 })
                 local st = Stroke()
                 st.Parent = P
-                if a.Def.Icon then
+                local pillIcon = a.Entry.Icon or a.Def.Icon -- optional per-entry Icon overrides the service icon
+                if pillIcon and pillIcon ~= "" and pillIcon ~= "rbxassetid://" then
                     local img = Create("ImageLabel", {
                         Parent = P, LayoutOrder = 1, Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1,
-                        ImageColor3 = IsLucide(a.Def.Icon) and Theme.Accent or Color3.new(1, 1, 1),
+                        ImageColor3 = IsLucide(pillIcon) and Theme.Accent or Color3.new(1, 1, 1),
                     })
-                    ApplyIcon(img, a.Def.Icon)
+                    ApplyIcon(img, pillIcon)
                 end
                 Label({
                     Parent = P, LayoutOrder = 2, Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X,
-                    Text = a.Def.Name or "Service", Font = Enum.Font.GothamMedium, TextSize = 12,
+                    Text = a.Entry.Title or a.Def.Name or "Service", Font = Enum.Font.GothamMedium, TextSize = 12,
                 })
                 pills[i] = st
             end
@@ -3433,33 +3435,40 @@ function Soda:_BuildWindow(cfg)
     --==============================================================--
     --                         GAME TAB                             --
     --==============================================================--
-    local GameTab = Window:Tab({ Title = Window.GameName, Icon = "gamepad-2", LayoutOrder = 9000, _builtin = true })
-    Window.GameTab = GameTab
-    -- if the exact name couldn't be fetched during the build, retry in the background
-    if not GameNameCache then
-        SafeSpawn(function()
-            for _ = 1, 3 do
-                local name = GetGameName()
-                if GameNameCache then
-                    if not Window._destroyed then
-                        Window.GameName = name
-                        GameTab.Name = name
-                        GameTab._lbl.Text = name
+    -- Only created when the script uses Window:Game(...) (script hubs). Plain scripts don't get it.
+    local GameTab, GameLabel
+    local function EnsureGameTab()
+        if GameTab then return GameTab end
+        GameTab = Window:Tab({ Title = Window.GameName, Icon = "gamepad-2", LayoutOrder = 9000, _builtin = true })
+        Window.GameTab = GameTab
+        GameLabel = GameTab:Label({
+            Title = "Game not supported yet! Might be soon",
+            Color = Theme.Warning,
+            Button = false,
+        })
+        -- if the exact name couldn't be fetched during the build, retry in the background
+        if not GameNameCache then
+            SafeSpawn(function()
+                for _ = 1, 3 do
+                    local name = GetGameName()
+                    if GameNameCache then
+                        if not Window._destroyed then
+                            Window.GameName = name
+                            GameTab.Name = name
+                            GameTab._lbl.Text = name
+                        end
+                        return
                     end
-                    return
+                    task.wait(2)
                 end
-                task.wait(2)
-            end
-        end)
+            end)
+        end
+        return GameTab
     end
-    local GameLabel = GameTab:Label({
-        Title = "Game not supported yet! Might be soon",
-        Color = Theme.Warning,
-        Button = false,
-    })
 
     function Window:Game(o)
         o = o or {}
+        EnsureGameTab()
         if MatchesId(o.PlaceId, game.PlaceId) then
             if not self.GameSupported then
                 self.GameSupported = true
