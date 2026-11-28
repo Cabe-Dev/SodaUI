@@ -171,6 +171,22 @@ local function SafeCall(fn, ...)
     end)
 end
 
+--// Safe threads: every async job runs in its own thread inside pcall, so an error
+--// (or a yield in a place that can't yield) only warns and never kills your script.
+local function RunSafe(fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then warn("[Soda] " .. tostring(err)) end
+end
+local function SafeSpawn(fn, ...)
+    return task.spawn(RunSafe, fn, ...)
+end
+local function SafeDelay(t, fn, ...)
+    return task.delay(t, RunSafe, fn, ...)
+end
+local function SafeDefer(fn, ...)
+    return task.defer(RunSafe, fn, ...)
+end
+
 local function IsDown(input)
     return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 end
@@ -214,6 +230,36 @@ local function GetGuiParent()
 end
 
 local Env = (getgenv and getgenv()) or _G -- holds the active window across rebuilds / re-executions
+
+--// HTTP: executor request functions first, game:HttpGet as a fallback. Never throws.
+local function GetRequestFunc()
+    return request or http_request or (http and http.request) or (syn and syn.request) or (fluxus and fluxus.request)
+end
+
+local function HttpGetSafe(url)
+    local req = GetRequestFunc()
+    if req then
+        local ok, res = pcall(req, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and type(res.Body) == "string" and res.Body ~= "" then
+            local code = tonumber(res.StatusCode)
+            if not code or (code >= 200 and code < 300) then
+                return true, res.Body
+            end
+        end
+    end
+    local ok, body = pcall(function() return game:HttpGet(url) end)
+    if ok and type(body) == "string" and body ~= "" then return true, body end
+    return false, "HTTP GET failed for " .. url .. (ok and "" or (": " .. tostring(body)))
+end
+
+-- Downloads, compiles and runs a remote Lua file. Returns ok, result (never throws).
+local function LoadRemote(url)
+    local ok, src = HttpGetSafe(url)
+    if not ok then return false, src end
+    local fn, err = loadstring(src)
+    if not fn then return false, "compile error: " .. tostring(err) end
+    return pcall(fn)
+end
 
 local GameNameCache
 local function GetGameName()
@@ -308,11 +354,17 @@ local Lucide, LucideState = nil, "idle"
 local function GetLucide()
     if LucideState == "idle" then
         LucideState = "loading"
-        local ok, lib = pcall(function() return loadstring(game:HttpGet(LUCIDE_URL))() end)
-        Lucide = ok and type(lib) == "table" and lib or nil
+        local ok, lib = LoadRemote(LUCIDE_URL)
+        if ok and type(lib) == "table" then
+            Lucide = lib
+        else
+            warn("[Soda] Couldn't load Lucide icons: " .. tostring(lib))
+        end
         LucideState = "done"
     end
-    while LucideState == "loading" do task.wait() end
+    -- other icons wait for the first download (max 20s, in case that thread died)
+    local t0 = os.clock()
+    while LucideState == "loading" and os.clock() - t0 < 20 do task.wait() end
     return Lucide
 end
 
@@ -338,7 +390,11 @@ local function ResolveIcon(icon, size)
         if not writefile then return nil end
         local ok, path = pcall(function()
             local p = FilePath("img_" .. icon:gsub("[^%w]", ""):sub(-40) .. ".png")
-            if not (isfile and isfile(p)) then writefile(p, game:HttpGet(icon)) end
+            if not (isfile and isfile(p)) then
+                local okGet, body = HttpGetSafe(icon)
+                if not okGet then error(body) end
+                writefile(p, body)
+            end
             return p
         end)
         local id = ok and GetAsset(path)
@@ -374,8 +430,12 @@ local function ResolveIcon(icon, size)
 end
 
 local function ApplyIcon(img, icon, size)
-    task.spawn(function()
-        local data = ResolveIcon(icon, size)
+    SafeSpawn(function()
+        local ok, data = pcall(ResolveIcon, icon, size)
+        if not ok then
+            warn("[Soda] Icon error: " .. tostring(data))
+            data = nil
+        end
         if not img.Parent then return end
         if data then
             for k, v in pairs(data) do img[k] = v end
@@ -483,7 +543,7 @@ function Soda:Notify(o)
         if closed then return end
         closed = true
         Tween(Card, { Position = UDim2.fromOffset(340, 0), GroupTransparency = 1 }, 0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
-        task.delay(0.35, function()
+        SafeDelay(0.35, function()
             Tween(Slot, { Size = UDim2.new(1, 0, 0, 0) }, 0.25)
             task.wait(0.25)
             Slot:Destroy()
@@ -493,7 +553,7 @@ function Soda:Notify(o)
 
     Tween(Card, { Position = UDim2.fromOffset(0, 0), GroupTransparency = 0 }, 0.45, Enum.EasingStyle.Quint)
     Tween(Progress, { Size = UDim2.new(0, 0, 0, 3) }, duration, Enum.EasingStyle.Linear)
-    task.delay(duration, Close)
+    SafeDelay(duration, Close)
 
     return { Close = Close }
 end
@@ -586,7 +646,7 @@ local function Sha256(msg)
 end
 
 local function HttpRequest(opts)
-    local req = request or http_request or (syn and syn.request) or (http and http.request) or (fluxus and fluxus.request)
+    local req = GetRequestFunc()
     if not req then error("your executor does not support HTTP requests") end
     return req(opts)
 end
@@ -769,7 +829,10 @@ Soda.Services.luarmor = {
     Icon = "rbxassetid://130918283130165",
     Args = { "ScriptId", "Discord" },
     New = function(scriptId, discord)
-        local api = loadstring(game:HttpGet("https://sdkapi-public.luarmor.net/library.lua"))()
+        local okSdk, api = LoadRemote("https://sdkapi-public.luarmor.net/library.lua")
+        if not okSdk or type(api) ~= "table" then
+            error("Couldn't load the Luarmor SDK: " .. tostring(api))
+        end
         api.script_id = scriptId
 
         local function Verify(key)
@@ -914,7 +977,7 @@ function TabMethods:Button(o)
             ZIndex = 0, Corner(999),
         })
         Tween(Ripple, { Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 }, 0.6, Enum.EasingStyle.Quart)
-        task.delay(0.6, function() Ripple:Destroy() end)
+        SafeDelay(0.6, function() Ripple:Destroy() end)
     end)
     Row.InputEnded:Connect(function(input)
         if IsDown(input) then Tween(PillScale, { Scale = 1 }, 0.25, Enum.EasingStyle.Back) end
@@ -923,7 +986,7 @@ function TabMethods:Button(o)
         if locked then return end
         Tween(Pill, { BackgroundColor3 = Theme.Accent }, 0.1)
         Tween(PillText, { TextColor3 = Theme.OnAccent }, 0.1)
-        task.delay(0.2, function()
+        SafeDelay(0.2, function()
             Tween(Pill, { BackgroundColor3 = Theme.Inner }, 0.3)
             Tween(PillText, { TextColor3 = Theme.Text }, 0.3)
         end)
@@ -1021,7 +1084,7 @@ function TabMethods:Label(o)
         Pill.MouseButton1Click:Connect(function()
             Tween(Pill, { BackgroundColor3 = Theme.Accent }, 0.1)
             Tween(PillText, { TextColor3 = Theme.OnAccent }, 0.1)
-            task.delay(0.2, function()
+            SafeDelay(0.2, function()
                 Tween(Pill, { BackgroundColor3 = Theme.Inner }, 0.3)
                 Tween(PillText, { TextColor3 = Theme.Text }, 0.3)
             end)
@@ -1276,7 +1339,7 @@ function TabMethods:Keybind(o)
         Tween(PillStroke, { Color = Theme.Stroke })
         Tween(PillText, { TextColor3 = Theme.Text })
         -- release a moment later so the key you just pressed doesn't also toggle the UI
-        task.delay(0.15, function() window._binding = false end)
+        SafeDelay(0.15, function() window._binding = false end)
     end
 
     Row.MouseEnter:Connect(function()
@@ -1641,7 +1704,7 @@ function TabMethods:Welcome(o)
                 NumberSequenceKeypoint.new(1, 1),
             }),
         })
-        task.spawn(function()
+        SafeSpawn(function()
             while Shine.Parent do
                 ShineGradient.Offset = Vector2.new(-1, 0)
                 Tween(ShineGradient, { Offset = Vector2.new(1, 0) }, 2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
@@ -1708,7 +1771,7 @@ function TabMethods:Welcome(o)
         Size = UDim2.fromOffset(96, 96), BackgroundColor3 = Theme.Box, Image = "",
         Corner(999), Create("UIStroke", { Color = rgb(55, 57, 62), Thickness = 3 }),
     })
-    task.spawn(function()
+    SafeSpawn(function()
         local ok, img = pcall(Players.GetUserThumbnailAsync, Players, LocalPlayer.UserId,
             Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
         if ok then Avatar.Image = img end
@@ -1940,7 +2003,7 @@ function Soda:_BuildWindow(cfg)
     local customAccent = override and override.Accent or nil
     ApplyTheme(ThemeName, customAccent)
     FolderName = cfg.Folder or "SodaLolScriptHub"
-    task.spawn(GetLucide)
+    SafeSpawn(GetLucide)
 
     local TitleText = cfg.Title or "Soda.lol"
     local toggleKey = (override and override.ToggleKey) or cfg.ToggleKey or Enum.KeyCode.K
@@ -2551,7 +2614,7 @@ function Soda:_BuildWindow(cfg)
         end
 
         local function Shake()
-            task.spawn(function()
+            SafeSpawn(function()
                 for _, x in ipairs({ -10, 10, -6, 6, -2, 0 }) do
                     Tween(Panel, { Position = panelHome + UDim2.fromOffset(x, 0) }, 0.05)
                     task.wait(0.05)
@@ -2564,7 +2627,7 @@ function Soda:_BuildWindow(cfg)
             for n, st in pairs(pills) do
                 Tween(st, { Color = n == i and Theme.Accent or Theme.Stroke })
             end
-            task.spawn(GetService, i)
+            SafeSpawn(GetService, i)
         end
         for i, st in pairs(pills) do
             st.Parent.MouseButton1Click:Connect(function() SelectService(i) end)
@@ -2590,7 +2653,7 @@ function Soda:_BuildWindow(cfg)
             -- bring the real hub back underneath and fade the blurred copies away
             for _, src in ipairs(sources) do src.Visible = true end
             for _, layer in ipairs(blurLayers) do Tween(layer, { GroupTransparency = 1 }, 0.35) end
-            task.delay(0.4, function()
+            SafeDelay(0.4, function()
                 Dim:Destroy()
                 BlurHolder:Destroy()
             end)
@@ -2637,7 +2700,7 @@ function Soda:_BuildWindow(cfg)
 
         if CopyBtn then
             CopyBtn.MouseButton1Click:Connect(function()
-                task.spawn(function()
+                SafeSpawn(function()
                     local ok, r1, r2
                     if #apis > 0 then
                         local svc = GetService(selected)
@@ -2658,11 +2721,11 @@ function Soda:_BuildWindow(cfg)
                 end)
             end)
         end
-        EnterBtn.MouseButton1Click:Connect(function() task.spawn(Submit) end)
+        EnterBtn.MouseButton1Click:Connect(function() SafeSpawn(Submit) end)
         TB.Focused:Connect(function() Tween(InputStroke, { Color = Theme.Accent }) end)
         TB.FocusLost:Connect(function(enterPressed)
             Tween(InputStroke, { Color = Theme.Stroke })
-            if enterPressed then task.spawn(Submit) end
+            if enterPressed then SafeSpawn(Submit) end
         end)
 
         Tween(Panel, { GroupTransparency = 0 }, 0.3)
@@ -2676,7 +2739,7 @@ function Soda:_BuildWindow(cfg)
             end)
             if ok and saved and saved ~= "" then
                 TB.Text = saved
-                task.spawn(Submit)
+                SafeSpawn(Submit)
             end
         end
     end
@@ -2776,7 +2839,7 @@ function Soda:_BuildWindow(cfg)
             Tween(Overlay, { BackgroundTransparency = 1 }, 0.2)
             Tween(Panel, { GroupTransparency = 1 }, 0.2)
             Tween(PanelScale, { Scale = 0.9 }, 0.2)
-            task.delay(0.2, function()
+            SafeDelay(0.2, function()
                 if token == t and Overlay.Parent then Overlay.Visible = false end
             end)
             return self
@@ -3071,7 +3134,7 @@ function Soda:_BuildWindow(cfg)
             Tween(Overlay, { BackgroundTransparency = 1 }, 0.2)
             Tween(Panel, { GroupTransparency = 1 }, 0.2)
             Tween(PanelScale, { Scale = 0.92 }, 0.2)
-            task.delay(0.2, function() Overlay:Destroy() end)
+            SafeDelay(0.2, function() Overlay:Destroy() end)
             self._picker = nil
         end
         CancelBtn.MouseButton1Click:Connect(Close)
@@ -3251,7 +3314,7 @@ function Soda:_BuildWindow(cfg)
             if KeyLbl.Visible then UpdateKeyText() end
         end))
 
-        task.spawn(function()
+        SafeSpawn(function()
             local ok, img = pcall(Players.GetUserThumbnailAsync, Players, LocalPlayer.UserId,
                 Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
             if ok then Pfp.Image = img end
@@ -3264,6 +3327,23 @@ function Soda:_BuildWindow(cfg)
     --==============================================================--
     local GameTab = Window:Tab({ Title = Window.GameName, Icon = "gamepad-2", LayoutOrder = 9000, _builtin = true })
     Window.GameTab = GameTab
+    -- if the exact name couldn't be fetched during the build, retry in the background
+    if not GameNameCache then
+        SafeSpawn(function()
+            for _ = 1, 3 do
+                local name = GetGameName()
+                if GameNameCache then
+                    if not Window._destroyed then
+                        Window.GameName = name
+                        GameTab.Name = name
+                        GameTab._lbl.Text = name
+                    end
+                    return
+                end
+                task.wait(2)
+            end
+        end)
+    end
     local GameLabel = GameTab:Label({
         Title = "Game not supported yet! Might be soon",
         Color = Theme.Warning,
@@ -3324,7 +3404,7 @@ function Soda:_BuildWindow(cfg)
         for k, v in pairs(changes) do o[k] = v end
         Soda._override = o
         self:Hide()
-        task.delay(0.3, function()
+        SafeDelay(0.3, function()
             self:Destroy()
             Soda:_Rebuild()
         end)
@@ -3434,7 +3514,7 @@ function Soda:_BuildWindow(cfg)
         self.Visible = false
         Tween(Main, { GroupTransparency = 1 }, 0.25)
         Tween(Scale, { Scale = baseScale * 0.92 }, 0.25)
-        task.delay(0.26, function()
+        SafeDelay(0.26, function()
             if visToken == token then Main.Visible = false end
         end)
     end
@@ -3466,7 +3546,7 @@ function Soda:_BuildWindow(cfg)
     end)
     CloseBtn.MouseButton1Click:Connect(function()
         Window:Hide()
-        task.delay(0.3, function() Window:Destroy() end)
+        SafeDelay(0.3, function() Window:Destroy() end)
     end)
 
     -- Toggle key is bound above Roblox's own keys (camera zoom on I/O etc.), so any key works
@@ -3475,7 +3555,10 @@ function Soda:_BuildWindow(cfg)
         pcall(ContextActionService.UnbindAction, ContextActionService, TOGGLE_ACTION)
         ContextActionService:BindActionAtPriority(TOGGLE_ACTION, function(_, state)
             if not ready or Window._binding or Window._destroyed then return Enum.ContextActionResult.Pass end
-            if state == Enum.UserInputState.Begin then Window:Toggle() end
+            if state == Enum.UserInputState.Begin then
+                local ok, err = pcall(Window.Toggle, Window)
+                if not ok then warn("[Soda] Toggle error: " .. tostring(err)) end
+            end
             return Enum.ContextActionResult.Sink
         end, false, 3000, toggleKey)
     end
@@ -3506,7 +3589,7 @@ function Soda:_BuildWindow(cfg)
         for _, piece in ipairs({ LogoPieces(LogoHolder, 30) }) do piece.ZIndex = 101 end
 
         -- pop in once the hub has finished loading
-        task.spawn(function()
+        SafeSpawn(function()
             repeat task.wait() until ready or Window._destroyed
             if Window._destroyed then return end
             Circle.Visible = true
@@ -3578,15 +3661,25 @@ function Soda:_BuildWindow(cfg)
         -- theme switch: skip the intro, reopen where it was on the Settings tab
         Main.Position = override.Position
         Window:SelectTab(Settings)
-        task.defer(function()
+        SafeDefer(function()
             Window:Show()
             ready = true
         end)
         return Window
     end
 
-    task.spawn(function()
-        local Loader = Create("CanvasGroup", {
+    local function FinishStartup()
+        if ready or Window._destroyed then return end
+        Window:Show()
+        ready = true
+        if keyEnabled and not KeyPassed then SafeSpawn(ShowKeySystem) end
+    end
+    SafeDelay(10, FinishStartup) -- safety net: open the hub even if the intro got stuck
+
+    SafeSpawn(function()
+        local Loader
+        local okIntro, introErr = pcall(function()
+        Loader = Create("CanvasGroup", {
             Parent = Gui, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
             Size = UDim2.fromOffset(260, 230), BackgroundTransparency = 1,
         })
@@ -3629,7 +3722,7 @@ function Soda:_BuildWindow(cfg)
         -- 0. make sure the logo images are actually loaded before the split plays (max 2s)
         if top:IsA("ImageLabel") then
             local loaded = false
-            task.spawn(function()
+            SafeSpawn(function()
                 pcall(ContentProvider.PreloadAsync, ContentProvider, { top, bottom })
                 loaded = true
             end)
@@ -3663,11 +3756,11 @@ function Soda:_BuildWindow(cfg)
         Tween(Loader, { GroupTransparency = 1 }, 0.35)
         Tween(LoaderScale, { Scale = baseScale * 1.15 }, 0.35)
         task.wait(0.2)
-        Window:Show()
-        ready = true
-        if keyEnabled and not KeyPassed then task.spawn(ShowKeySystem) end
+        end)
+        if not okIntro then warn("[Soda] Startup animation failed: " .. tostring(introErr)) end
+        FinishStartup()
         task.wait(0.3)
-        Loader:Destroy()
+        if Loader then Loader:Destroy() end
     end)
 
     return Window
