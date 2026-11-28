@@ -163,19 +163,64 @@ local function Opt(o)
     return o or {}
 end
 
-local function SafeCall(fn, ...)
-    local args = table.pack(...)
-    task.spawn(function()
-        local ok, err = pcall(fn, table.unpack(args, 1, args.n))
-        if not ok then warn("[Soda] Callback error: " .. tostring(err)) end
+--==================================================================--
+--                  YIELD-SAFE ERROR HANDLING                       --
+--==================================================================--
+-- On some executors pcall can't yield: anything that waits (HTTP, task.wait, *Async calls)
+-- inside a pcall throws "attempt to yield across metamethod/C-call boundary".
+-- Checked once here, without the task scheduler (the test coroutine is never resumed again).
+local PcallCanYield = (function()
+    local ok, can = pcall(function()
+        local co = coroutine.create(function() pcall(coroutine.yield) end)
+        local resumed = coroutine.resume(co)
+        return resumed and coroutine.status(co) == "suspended"
     end)
+    return ok and can == true
+end)()
+
+local function CanYieldHere()
+    local f = coroutine.isyieldable
+    if not f then return true end
+    return f() == true
 end
 
---// Safe threads: every async job runs in its own thread inside pcall, so an error
---// (or a yield in a place that can't yield) only warns and never kills your script.
+-- Like pcall, but safe for code that yields. If this executor's pcall can't yield, fn runs
+-- in its own plain thread and we wait for it (that thread is never resumed by us, so no
+-- "dead coroutine" errors). Returns false instead of waiting when this thread can't yield.
+local function Try(fn, ...)
+    if PcallCanYield then
+        return pcall(fn, ...)
+    end
+    if not CanYieldHere() then
+        return false, "can't wait for this here (executor can't yield in this context)"
+    end
+    local done, result = false, nil
+    local thread = task.spawn(function(...)
+        result = table.pack(true, fn(...))
+        done = true
+    end, ...)
+    local t0 = os.clock()
+    while not done do
+        if coroutine.status(thread) == "dead" then
+            return false, "failed (see the error above)"
+        end
+        if os.clock() - t0 > 30 then
+            return false, "timed out"
+        end
+        task.wait()
+    end
+    return table.unpack(result, 1, result.n)
+end
+
+-- Runs fn in the current (spawned) thread. Errors are warned; with a non-yielding pcall the
+-- job runs unprotected so it can still wait - an error then only ends this one thread.
 local function RunSafe(fn, ...)
-    local ok, err = pcall(fn, ...)
-    if not ok then warn("[Soda] " .. tostring(err)) end
+    if PcallCanYield then
+        local ok, err = pcall(fn, ...)
+        if not ok then warn("[Soda] " .. tostring(err)) end
+    else
+        fn(...)
+    end
 end
 local function SafeSpawn(fn, ...)
     return task.spawn(RunSafe, fn, ...)
@@ -185,6 +230,18 @@ local function SafeDelay(t, fn, ...)
 end
 local function SafeDefer(fn, ...)
     return task.defer(RunSafe, fn, ...)
+end
+
+-- User callbacks (buttons, toggles...) run in their own thread, so they can yield.
+local function SafeCall(fn, ...)
+    task.spawn(function(...)
+        if PcallCanYield then
+            local ok, err = pcall(fn, ...)
+            if not ok then warn("[Soda] Callback error: " .. tostring(err)) end
+        else
+            fn(...)
+        end
+    end, ...)
 end
 
 local function IsDown(input)
@@ -236,35 +293,39 @@ local function GetRequestFunc()
     return request or http_request or (http and http.request) or (syn and syn.request) or (fluxus and fluxus.request)
 end
 
+-- Returns ok, body. Never throws: every attempt goes through Try (yield-safe pcall).
 local function HttpGetSafe(url)
+    local lastErr = "no HTTP function available"
     local req = GetRequestFunc()
     if req then
-        local ok, res = pcall(req, { Url = url, Method = "GET" })
+        local ok, res = Try(req, { Url = url, Method = "GET" })
         if ok and type(res) == "table" and type(res.Body) == "string" and res.Body ~= "" then
             local code = tonumber(res.StatusCode)
             if not code or (code >= 200 and code < 300) then
                 return true, res.Body
             end
+            lastErr = "HTTP " .. tostring(code)
+        elseif not ok then
+            lastErr = tostring(res)
         end
     end
-    local ok, body = pcall(function() return game:HttpGet(url) end)
+    local ok, body = Try(function() return game:HttpGet(url) end)
     if ok and type(body) == "string" and body ~= "" then return true, body end
-    return false, "HTTP GET failed for " .. url .. (ok and "" or (": " .. tostring(body)))
+    if not ok then lastErr = tostring(body) end
+    return false, "HTTP GET failed for " .. url .. ": " .. lastErr
 end
 
--- Downloads, compiles and runs a remote Lua file. Returns ok, result (never throws).
-local function LoadRemote(url)
-    local ok, src = HttpGetSafe(url)
-    if not ok then return false, src end
-    local fn, err = loadstring(src)
+-- Compiles and runs Lua source. Returns ok, result (never throws).
+local function RunSource(src, name)
+    local fn, err = loadstring(src, name)
     if not fn then return false, "compile error: " .. tostring(err) end
-    return pcall(fn)
+    return Try(fn)
 end
 
 local GameNameCache
 local function GetGameName()
     if GameNameCache then return GameNameCache end
-    local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, game.PlaceId)
+    local ok, info = Try(MarketplaceService.GetProductInfo, MarketplaceService, game.PlaceId)
     if ok and info and info.Name and info.Name ~= "" then
         GameNameCache = info.Name
         return GameNameCache
@@ -349,16 +410,55 @@ local function LoadLogoPiece(file, b64)
     return nil
 end
 
+--// Remote files with a local workspace fallback.
+-- Tries HTTP first (and saves a copy to <Folder>/<cacheName>). If HTTP fails, it uses the first
+-- local copy it finds: <Folder>/<cacheName>, <cacheName>, then each extra name in the workspace.
+-- Returns the text, or nil + reason. Never throws.
+local function ReadLocal(path)
+    if not (isfile and readfile) then return nil end
+    local okIs, exists = pcall(isfile, path)
+    if not (okIs and exists) then return nil end
+    local okRead, data = pcall(readfile, path)
+    if okRead and type(data) == "string" and data ~= "" then return data end
+    return nil
+end
+
+local function FetchCached(url, cacheName, extraLocal)
+    local ok, body = HttpGetSafe(url)
+    if ok then
+        if writefile then pcall(writefile, FilePath(cacheName), body) end
+        return body
+    end
+    local candidates = { FilePath(cacheName), cacheName }
+    for _, name in ipairs(extraLocal or {}) do table.insert(candidates, name) end
+    for _, path in ipairs(candidates) do
+        local data = ReadLocal(path)
+        if data then
+            warn("[Soda] " .. tostring(body) .. " - using local copy: " .. path)
+            return data
+        end
+    end
+    return nil, body
+end
+
+-- Downloads (or reads the local copy of) a Lua file and runs it. Returns ok, result.
+local function LoadRemote(url, cacheName, extraLocal)
+    local src, err = FetchCached(url, cacheName, extraLocal)
+    if not src then return false, err end
+    return RunSource(src, "=" .. cacheName)
+end
+
 --// Icons (Lucide name, rbxassetid, or .png file)
 local Lucide, LucideState = nil, "idle"
 local function GetLucide()
     if LucideState == "idle" then
         LucideState = "loading"
-        local ok, lib = LoadRemote(LUCIDE_URL)
+        -- local fallback: put lucide-roblox.luau in your workspace (or <Folder>/lucide.luau)
+        local ok, lib = LoadRemote(LUCIDE_URL, "lucide.luau", { "lucide-roblox.luau" })
         if ok and type(lib) == "table" then
             Lucide = lib
         else
-            warn("[Soda] Couldn't load Lucide icons: " .. tostring(lib))
+            warn("[Soda] Couldn't load Lucide icons (icons will be hidden): " .. tostring(lib))
         end
         LucideState = "done"
     end
@@ -388,16 +488,16 @@ local function ResolveIcon(icon, size)
     -- PNG from a URL: downloaded once into the workspace, then loaded as a custom asset
     if icon:match("^https?://") then
         if not writefile then return nil end
-        local ok, path = pcall(function()
-            local p = FilePath("img_" .. icon:gsub("[^%w]", ""):sub(-40) .. ".png")
-            if not (isfile and isfile(p)) then
-                local okGet, body = HttpGetSafe(icon)
-                if not okGet then error(body) end
-                writefile(p, body)
+        local p = FilePath("img_" .. icon:gsub("[^%w]", ""):sub(-40) .. ".png")
+        if not ReadLocal(p) then
+            local okGet, body = HttpGetSafe(icon)
+            if not okGet then
+                warn("[Soda] Couldn't download image: " .. tostring(body))
+                return nil
             end
-            return p
-        end)
-        local id = ok and GetAsset(path)
+            if not pcall(writefile, p, body) then return nil end
+        end
+        local id = GetAsset(p)
         return id and { Image = id } or nil
     end
     -- PNG file in the executor workspace folder
@@ -431,7 +531,7 @@ end
 
 local function ApplyIcon(img, icon, size)
     SafeSpawn(function()
-        local ok, data = pcall(ResolveIcon, icon, size)
+        local ok, data = Try(ResolveIcon, icon, size)
         if not ok then
             warn("[Soda] Icon error: " .. tostring(data))
             data = nil
@@ -687,7 +787,7 @@ Soda.Services.platoboost = {
         local identifier = Sha256(GetHwid())
 
         local host = "https://api.platoboost.app"
-        local ok, res = pcall(HttpRequest, { Url = host .. "/public/connectivity", Method = "GET" })
+        local ok, res = Try(HttpRequest, { Url = host .. "/public/connectivity", Method = "GET" })
         if not ok or (res.StatusCode ~= 200 and res.StatusCode ~= 429) then
             host = "https://api.platoboost.net"
         end
@@ -759,7 +859,7 @@ Soda.Services.platoboost = {
             local url = host .. "/public/whitelist/" .. tostring(serviceId)
                 .. "?identifier=" .. identifier .. "&key=" .. HttpService:UrlEncode(key)
             if useNonce then url = url .. "&nonce=" .. nonce end
-            local ok2, r = pcall(HttpRequest, { Url = url, Method = "GET" })
+            local ok2, r = Try(HttpRequest, { Url = url, Method = "GET" })
             busy = false
             if not ok2 then return false, tostring(r) end
 
@@ -801,7 +901,7 @@ Soda.Services.pandadevelopment = {
         local hwid = GetHwid()
 
         local function Verify(key)
-            local ok, r = pcall(HttpRequest, {
+            local ok, r = Try(HttpRequest, {
                 Url = "https://api.pandauth.com/api/v1/keys/validate", Method = "POST",
                 Headers = { ["Content-Type"] = "application/json", ["User-Agent"] = "Roblox/Exploit" },
                 Body = HttpService:JSONEncode({ ServiceID = serviceId, HWID = hwid, Key = tostring(key) }),
@@ -829,9 +929,17 @@ Soda.Services.luarmor = {
     Icon = "rbxassetid://130918283130165",
     Args = { "ScriptId", "Discord" },
     New = function(scriptId, discord)
-        local okSdk, api = LoadRemote("https://sdkapi-public.luarmor.net/library.lua")
+        -- local fallback: put luarmor_sdk.lua in your workspace (or <Folder>/luarmor_sdk.lua)
+        local okSdk, api = LoadRemote("https://sdkapi-public.luarmor.net/library.lua", "luarmor_sdk.lua")
         if not okSdk or type(api) ~= "table" then
-            error("Couldn't load the Luarmor SDK: " .. tostring(api))
+            warn("[Soda] Couldn't load the Luarmor SDK: " .. tostring(api))
+            return {
+                Verify = function() return false, "Luarmor is unavailable right now, try again later." end,
+                Copy = function()
+                    if not SetClipboard(discord) then return false, "Your executor can't copy to the clipboard." end
+                    return true
+                end,
+            }
         end
         api.script_id = scriptId
 
@@ -1772,7 +1880,7 @@ function TabMethods:Welcome(o)
         Corner(999), Create("UIStroke", { Color = rgb(55, 57, 62), Thickness = 3 }),
     })
     SafeSpawn(function()
-        local ok, img = pcall(Players.GetUserThumbnailAsync, Players, LocalPlayer.UserId,
+        local ok, img = Try(Players.GetUserThumbnailAsync, Players, LocalPlayer.UserId,
             Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
         if ok then Avatar.Image = img end
     end)
@@ -2603,7 +2711,7 @@ function Soda:_BuildWindow(cfg)
             local argNames = a.Def.Args or {}
             local args = {}
             for n, name in ipairs(argNames) do args[n] = a.Entry[name] end
-            local ok, svc = pcall(a.Def.New, table.unpack(args, 1, #argNames))
+            local ok, svc = Try(a.Def.New, table.unpack(args, 1, #argNames))
             loading[i] = false
             if ok and type(svc) == "table" then
                 instances[i] = svc
@@ -2687,7 +2795,7 @@ function Soda:_BuildWindow(cfg)
             SetStatus("Checking your key...", Theme.SubText)
             local svc = GetService(selected)
             local ok, valid, msg, expires = false, false, nil, nil
-            if svc then ok, valid, msg, expires = pcall(svc.Verify, key) end
+            if svc then ok, valid, msg, expires = Try(svc.Verify, key) end
             busy = false
             EnterBtn.Text = "Enter"
             if not svc then Shake() return end
@@ -2705,7 +2813,7 @@ function Soda:_BuildWindow(cfg)
                     if #apis > 0 then
                         local svc = GetService(selected)
                         if not svc then return end
-                        ok, r1, r2 = pcall(svc.Copy)
+                        ok, r1, r2 = Try(svc.Copy)
                     else
                         ok, r1 = pcall(SetClipboard, keyCfg.URL)
                         if ok and r1 == false then r2 = "Your executor can't copy to the clipboard." end
@@ -3315,7 +3423,7 @@ function Soda:_BuildWindow(cfg)
         end))
 
         SafeSpawn(function()
-            local ok, img = pcall(Players.GetUserThumbnailAsync, Players, LocalPlayer.UserId,
+            local ok, img = Try(Players.GetUserThumbnailAsync, Players, LocalPlayer.UserId,
                 Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
             if ok then Pfp.Image = img end
         end)
@@ -3678,7 +3786,7 @@ function Soda:_BuildWindow(cfg)
 
     SafeSpawn(function()
         local Loader
-        local okIntro, introErr = pcall(function()
+        local okIntro, introErr = Try(function()
         Loader = Create("CanvasGroup", {
             Parent = Gui, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
             Size = UDim2.fromOffset(260, 230), BackgroundTransparency = 1,
@@ -3723,7 +3831,7 @@ function Soda:_BuildWindow(cfg)
         if top:IsA("ImageLabel") then
             local loaded = false
             SafeSpawn(function()
-                pcall(ContentProvider.PreloadAsync, ContentProvider, { top, bottom })
+                Try(ContentProvider.PreloadAsync, ContentProvider, { top, bottom })
                 loaded = true
             end)
             local t0 = os.clock()
