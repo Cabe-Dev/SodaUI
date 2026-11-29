@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SodaUI Documentation</title>
+<meta name="description" content="Official documentation for the SodaUI Roblox UI library.">
+<link rel="icon" href="data:image/png;base64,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">
+<style>
+:root {
+  --bg: #fafafa; --side: #f3f4f5; --card: #ffffff; --border: #e3e5e8; --border2: #d6d9dd;
+  --text: #121314; --muted: #5d6269; --accent: #2f9e6a; --accent-soft: rgba(47,158,106,.12);
+  --code-bg: #f4f5f6; --code-top: #eceef0; --hover: rgba(0,0,0,.05);
+  --tk-kw: #c4325c; --tk-str: #2f8a3c; --tk-num: #c7621d; --tk-com: #8a9099; --tk-fn: #2a63c9;
+  --tk-prop: #7a3fd1; --tk-g: #c4325c; --tk-const: #c7621d; --tk-text: #202225;
+}
+html.dark {
+  --bg: #0a0b0c; --side: #0e0f10; --card: #131416; --border: #222428; --border2: #2c2f34;
+  --text: #ececec; --muted: #8b9098; --accent: #a8e4c0; --accent-soft: rgba(168,228,192,.12);
+  --code-bg: #161719; --code-top: #1c1d20; --hover: rgba(255,255,255,.05);
+  --tk-kw: #f38ba8; --tk-str: #a6e3a1; --tk-num: #fab387; --tk-com: #7f8592; --tk-fn: #89b4fa;
+  --tk-prop: #cba6f7; --tk-g: #f38ba8; --tk-const: #fab387; --tk-text: #cdd6f4;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+code, pre { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* ---------- layout ---------- */
+#sidebar {
+  position: fixed; inset: 0 auto 0 0; width: 280px; background: var(--side);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 30;
+  transition: transform .25s ease;
+}
+#main { margin-left: 280px; display: flex; justify-content: center; gap: 48px; padding: 0 32px; transition: margin .25s ease; }
+body.collapsed #sidebar { transform: translateX(-100%); }
+body.collapsed #main { margin-left: 0; }
+#article { width: 100%; max-width: 820px; padding: 48px 0 80px; min-width: 0; }
+#toc { width: 220px; flex-shrink: 0; position: sticky; top: 0; align-self: flex-start; padding-top: 52px; max-height: 100vh; overflow: auto; }
+
+/* ---------- sidebar ---------- */
+.side-head { display: flex; align-items: center; gap: 10px; padding: 18px 16px 10px 18px; }
+.side-head img { width: 28px; height: 28px; border-radius: 7px; }
+.brand { font-weight: 700; font-size: 19px; letter-spacing: -.2px; }
+.brand span { color: var(--accent); }
+.ver { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.icon-btn {
+  margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px;
+  border: none; background: transparent; color: var(--muted); cursor: pointer;
+}
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+.icon-btn svg { width: 18px; height: 18px; }
+.search { margin: 6px 14px 8px; position: relative; }
+.search input {
+  width: 100%; padding: 8px 10px 8px 32px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font: inherit; font-size: 13px; outline: none;
+}
+.search input:focus { border-color: var(--accent); }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); }
+#nav { flex: 1; overflow-y: auto; padding: 6px 10px 20px; }
+.group-title { font-size: 14px; font-weight: 600; padding: 16px 12px 6px; }
+.nav-link { display: block; padding: 6px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; }
+.nav-link:hover { background: var(--hover); color: var(--text); }
+.nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.side-foot { border-top: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; }
+.theme-switch { margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); }
+.theme-switch button { width: 28px; height: 26px; border-radius: 99px; border: none; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.theme-switch button svg { width: 15px; height: 15px; }
+.theme-switch button.on { background: var(--hover); color: var(--text); }
+
+#mobilebar { display: none; }
+#openSide { position: fixed; top: 14px; left: 14px; z-index: 25; display: none; background: var(--card); border: 1px solid var(--border); }
+body.collapsed #openSide { display: grid; }
+#scrim { display: none; }
+
+/* ---------- article ---------- */
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.5px; }
+.lead { color: var(--muted); margin: 0 0 24px; font-size: 16px; }
+h2 { font-size: 23px; margin: 44px 0 12px; letter-spacing: -.3px; scroll-margin-top: 24px; }
+h3 { font-size: 17px; margin: 28px 0 8px; scroll-margin-top: 24px; }
+h2 a.anchor, h3 a.anchor { opacity: 0; margin-left: 6px; color: var(--muted); font-weight: 400; }
+h2:hover a.anchor, h3:hover a.anchor { opacity: 1; }
+p { margin: 10px 0; }
+ul.list { padding-left: 20px; margin: 10px 0; }
+ul.list li { margin: 4px 0; }
+.ic { background: var(--code-bg); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+
+.banner {
+  position: relative; overflow: hidden; border-radius: 14px; height: 400px; margin: 18px 0 8px;
+  background: linear-gradient(135deg, #0f3b2a 0%, #1f8a5e 35%, #4fcf96 65%, #a8e4c0 100%);
+}
+.banner .sq { position: absolute; background: rgba(255,255,255,.10); backdrop-filter: blur(2px); }
+.banner .t1 { position: absolute; left: 28px; top: 18px; font-size: 54px; font-weight: 700; color: #fff; letter-spacing: -1px; }
+.banner .t2 { position: absolute; left: 28px; bottom: 12px; font-size: 54px; font-weight: 600; color: #fff; letter-spacing: -1px; }
+.banner img { position: absolute; right: 26px; bottom: 26px; width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #0b0c0d; }
+.badge svg { width: 15px; height: 15px; }
+
+.callout { display: flex; gap: 12px; border: 1px solid var(--border); background: var(--hover); border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
+.callout svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; }
+.callout.warn svg { color: #f5b041; }
+.callout.info svg { color: var(--accent); }
+.callout .ct { display: block; margin-bottom: 2px; font-weight: 700; color: var(--text); font-size: 15px; }
+.callout div { color: var(--muted); font-size: 14px; }
+.callout div b { color: var(--text); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { display: block; border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 14px 16px; transition: border-color .15s, background .15s; }
+.card:hover { border-color: var(--accent); background: var(--hover); }
+.card b { display: block; font-size: 15px; }
+.card span { color: var(--muted); font-size: 13px; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; }
+.pager a { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 14px 18px; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); display: block; font-size: 12px; }
+.pager .next { text-align: right; grid-column: 2; }
+
+/* ---------- code ---------- */
+.code { border: 1px solid var(--border); border-radius: 12px; background: var(--code-bg); margin: 14px 0; overflow: hidden; }
+.code-top { display: flex; align-items: center; gap: 4px; padding: 6px 8px 0 14px; background: var(--code-top); border-bottom: 1px solid var(--border); min-height: 38px; }
+.code-top .label { font-size: 13px; color: var(--muted); padding-bottom: 6px; }
+.tab-btn { background: none; border: none; color: var(--muted); font: inherit; font-size: 14px; padding: 6px 8px 8px; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab-btn:hover { color: var(--text); }
+.tab-btn.on { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.copy { margin-left: auto; margin-bottom: 6px; width: 30px; height: 28px; border-radius: 7px; border: none; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.copy:hover { background: var(--hover); color: var(--text); }
+.copy svg { width: 15px; height: 15px; }
+pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; color: var(--tk-text); tab-size: 4; }
+.pane { display: none; } .pane.on { display: block; }
+.t-kw { color: var(--tk-kw); } .t-str { color: var(--tk-str); } .t-num { color: var(--tk-num); }
+.t-com { color: var(--tk-com); font-style: italic; } .t-fn { color: var(--tk-fn); } .t-prop { color: var(--tk-prop); }
+.t-g { color: var(--tk-g); } .t-const { color: var(--tk-const); }
+
+/* ---------- tables ---------- */
+.tbl { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: table; }
+.tbl th { text-align: left; background: var(--code-top); color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl th, .tbl td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl td:first-child { white-space: nowrap; }
+.tbl td code { font-size: 13px; color: var(--accent); }
+.tbl td.type { color: var(--muted); font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+.sw { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+.sw div { height: 54px; }
+.sw p { margin: 0; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+.sw p span { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+
+/* ---------- toc ---------- */
+.toc-title { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+.toc-title svg { width: 15px; height: 15px; }
+#toc a { display: block; font-size: 13.5px; color: var(--muted); padding: 4px 0 4px 12px; border-left: 2px solid var(--border); }
+#toc a.sub { padding-left: 24px; }
+#toc a:hover { color: var(--text); }
+#toc a.on { color: var(--text); border-left-color: var(--accent); font-weight: 600; }
+
+/* ---------- scrollbar (thin grey indicator, no arrows) ---------- */
+:root { --sb: rgba(120,125,132,.45); --sb-hover: rgba(120,125,132,.65); }
+html.dark { --sb: rgba(140,145,152,.28); --sb-hover: rgba(140,145,152,.45); }
+* { scrollbar-width: thin; scrollbar-color: var(--sb) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--sb); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--sb-hover); }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+/* ---------- window page banner (UI mockup) ---------- */
+.banner.win { height: 460px; }
+.banner .t3 { position: absolute; left: 28px; bottom: 22px; font-size: 22px; font-weight: 600; color: #fff; }
+.banner.win img.corner { width: 48px; height: 48px; border-radius: 12px; }
+.mk-stage { position: absolute; left: 52%; top: 50%; width: 520px; height: 340px; transform: translate(-35%, -42%); }
+.mk {
+  position: absolute; left: 0; top: 0; width: 470px; height: 300px; background: #111214; color: #f2f2f2;
+  border: 1px solid #2a2c30; border-radius: 12px; overflow: hidden; font-size: 10px; line-height: 1.3;
+  box-shadow: 0 22px 50px rgba(0,0,0,.45);
+}
+.mk-top { position: relative; height: 34px; border-bottom: 1px solid #26282c; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mk-top svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-top svg.lines path { fill: none; stroke: #a8e4c0; stroke-width: 1.2; opacity: .35; }
+.mk-brand { position: relative; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; }
+.mk-brand img { width: 16px; height: 16px; border-radius: 4px; position: static !important; box-shadow: none !important; }
+.mk-brand span { color: #a8e4c0; }
+.mk-btns { position: absolute; right: 12px; display: flex; gap: 12px; color: #8a8d93; font-size: 12px; }
+.mk-body { display: flex; height: calc(100% - 35px); }
+.mk-side { width: 122px; background: #131416; border-right: 1px solid #26282c; padding: 9px 8px; display: flex; flex-direction: column; gap: 3px; }
+.mk-tab { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px; color: #8a8d93; white-space: nowrap; }
+.mk-tab svg { width: 10px; height: 10px; flex-shrink: 0; }
+.mk-tab.on { background: #a8e4c0; color: #121314; font-weight: 600; }
+.mk-user { margin-top: auto; display: flex; align-items: center; gap: 6px; border-top: 1px solid #26282c; padding-top: 8px; }
+.mk-user b { display: block; font-size: 9px; } .mk-user i { font-style: normal; color: #8a8d93; font-size: 8px; }
+.mk-av { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #e6c9a8 0 28%, transparent 29%), linear-gradient(#4a5260, #2c3138); border: 1px solid rgba(168,228,192,.6); }
+.mk-content { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.mk-welcome { position: relative; height: 92px; border-radius: 8px; border: 1px solid #26282c; padding: 20px 14px; background: linear-gradient(105deg, #16171a 40%, #1c2c24 78%, #2a2c30); overflow: hidden; }
+.mk-welcome small { color: #a8e4c0; font-size: 6.5px; font-weight: 700; letter-spacing: .4px; }
+.mk-welcome h4 { margin: 3px 0 2px; font-size: 14px; font-weight: 700; } .mk-welcome h4 span { color: #a8e4c0; }
+.mk-welcome p { margin: 0; color: #8a8d93; font-size: 8px; }
+.mk-welcome .mk-av { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border: 2px solid #3a3d42; }
+.mk-row { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 10px; border-radius: 7px; background: #18191c; border: 1px solid #26282c; }
+.mk-row b { display: block; font-size: 9.5px; } .mk-row i { font-style: normal; color: #8a8d93; font-size: 7.5px; }
+.mk-pill { border: 1px solid #2c2f34; background: #141517; border-radius: 5px; padding: 4px 9px; font-size: 8.5px; }
+.mk-switch { width: 24px; height: 14px; border-radius: 99px; background: #a8e4c0; position: relative; }
+.mk-switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #121314; }
+.mk-slider { width: 90px; height: 4px; border-radius: 9px; background: #2a2c30; position: relative; }
+.mk-slider::before { content: ""; position: absolute; inset: 0 40% 0 0; border-radius: 9px; background: #a8e4c0; }
+.mk-slider::after { content: ""; position: absolute; left: 60%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #f0f0f0; transform: translate(-50%, -50%); }
+.mk-key {
+  position: absolute; left: 70px; top: 168px; width: 262px; padding: 13px; color: #f2f2f2; font-size: 10px;
+  background: #18191c; border: 1px solid #2c2f34; border-radius: 11px; box-shadow: 0 18px 44px rgba(0,0,0,.55);
+  animation: mkFloat 5s ease-in-out infinite;
+}
+@keyframes mkFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.mk-key-head { display: flex; align-items: center; gap: 9px; }
+.mk-key-icon { width: 26px; height: 26px; border-radius: 7px; background: #24262a; border: 1px solid #2c2f34; display: grid; place-items: center; color: #a8e4c0; }
+.mk-key-icon svg { width: 13px; height: 13px; }
+.mk-key-head b { display: block; font-size: 11.5px; } .mk-key-head i { font-style: normal; color: #8a8d93; font-size: 8.5px; }
+.mk-key p { margin: 8px 0; color: #8a8d93; font-size: 8.5px; }
+.mk-input { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px; border-radius: 6px; background: #131416; border: 1px solid #a8e4c0; color: #8a8d93; font-size: 9px; }
+.mk-input svg { width: 10px; height: 10px; }
+.mk-key-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+.mk-key-btns div { height: 27px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: 9px; }
+.mk-key-btns .sec { background: #131416; border: 1px solid #2c2f34; }
+.mk-key-btns .pri { background: #a8e4c0; color: #121314; }
+
+/* ---------- animations ---------- */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+#article.anim > * { animation: fadeUp .38s cubic-bezier(.2,.7,.2,1) both; }
+#article.anim > *:nth-child(2) { animation-delay: .03s; }
+#article.anim > *:nth-child(3) { animation-delay: .06s; }
+#article.anim > *:nth-child(4) { animation-delay: .09s; }
+#article.anim > *:nth-child(5) { animation-delay: .12s; }
+#article.anim > *:nth-child(6) { animation-delay: .15s; }
+#article.anim > *:nth-child(n+7) { animation-delay: .18s; }
+#toc.anim { animation: fadeIn .4s ease both; }
+.pane.on { animation: fadeIn .22s ease both; }
+
+.nav-link { transition: background .18s, color .18s, padding-left .18s; }
+.nav-link:hover { padding-left: 16px; }
+.nav-link.active { padding-left: 16px; }
+.icon-btn, .copy, .theme-switch button, .tab-btn { transition: background .15s, color .15s, transform .12s, border-color .15s; }
+.icon-btn:active, .copy:active, .theme-switch button:active { transform: scale(.9); }
+.tab-btn:active { transform: translateY(1px); }
+.card, .pager a { transition: border-color .18s, background .18s, transform .18s, box-shadow .18s; }
+.card:hover, .pager a:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.card:active, .pager a:active { transform: translateY(0) scale(.99); }
+.badge { transition: transform .18s, filter .18s; cursor: default; }
+.badge:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.search input { transition: border-color .18s, box-shadow .18s; }
+.search input:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+#toc a { transition: color .18s, border-color .18s; }
+.banner img { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.banner:hover img { transform: rotate(-6deg) scale(1.06); }
+.banner .sq { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.banner:hover .sq { transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) { #toc { display: none; } }
+@media (max-width: 860px) {
+  #sidebar { transform: translateX(-100%); }
+  body.side-open #sidebar { transform: none; }
+  body.side-open #scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; }
+  #main { margin-left: 0 !important; padding: 0 18px; }
+  #mobilebar { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 15; padding: 12px 18px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  #mobilebar img { width: 24px; height: 24px; border-radius: 6px; }
+  #openSide { display: none !important; }
+  #article { padding-top: 24px; }
+  .banner { height: 230px; }
+  .tbl { display: block; overflow-x: auto; }
+  .banner .t1, .banner .t2 { font-size: 34px; }
+  .banner img { width: 44px; height: 44px; }
+  .banner.win { height: 300px; }
+  .banner .t3 { font-size: 15px; }
+  .mk-stage { transform: translate(-50%, -44%) scale(.55); }
+}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="side-head">
+    <img src="data:image/png;base64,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" alt="">
+    <a href="#/" class="brand">Soda<span>UI</span></a>
+    <span class="ver">v1.0.0</span>
+    <button class="icon-btn" id="collapse" title="Collapse sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+    </button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" placeholder="Search docs..." autocomplete="off">
+  </div>
+  <nav id="nav"></nav>
+  <div class="side-foot">
+    <a class="icon-btn" style="margin-left:0" href="https://github.com/kaisred/SodaUI" target="_blank" rel="noopener" title="GitHub">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+    </a>
+    <div class="theme-switch">
+      <button data-theme="light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <button data-theme="dark" title="Dark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </div>
+  </div>
+</aside>
+<div id="scrim"></div>
+<button class="icon-btn" id="openSide" title="Open sidebar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+</button>
+
+<div id="mobilebar">
+  <button class="icon-btn" id="menuBtn" style="margin-left:0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <img src="data:image/png;base64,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" alt=""><span class="brand">Soda<span>UI</span></span>
+</div>
+
+<div id="main">
+  <article id="article"></article>
+  <nav id="toc"></nav>
+</div>
+
+<script>
+const LOGO = "data:image/png;base64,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";
+const SETTINGS_TAB = "--========================== SETTINGS ==========================--\n-- Paste this inside your task.spawn block, after your other tabs. Change or remove anything.\n\nlocal Settings = Window:Tab({\n    Title = \"Settings\",\n    Icon = \"settings\",\n    LayoutOrder = 9999, -- keeps it at the bottom of the sidebar\n})\n\nlocal Section = Settings:Section({\n    Title = \"Appearance\",\n})\n\nlocal ThemeDropdown = Settings:Dropdown({\n    Title = \"Theme\",\n    Desc = \"Changes the color theme of the hub.\",\n    Values = { \"Default\", \"Dark\", \"Red\", \"Orange\", \"Blue\", \"Yellow\", \"Cyan\", \"Sakura\", \"Moonlit\" },\n    Default = function() return Window:GetTheme() end,\n    Callback = function(v)\n        Window:SetTheme(v)\n    end,\n})\n\nlocal AccentPicker = Settings:Colorpicker({\n    Title = \"Accent Color\",\n    Desc = \"Pick any color for the accent.\",\n    Default = function() return Window:GetAccent() end,\n    Callback = function(color)\n        Window:SetAccent(color)\n    end,\n})\n\nlocal LinesToggle = Settings:Toggle({\n    Title = \"Animated Lines\",\n    Desc = \"Flowing lines in the top bar.\",\n    Default = function() return Window:GetLines() end,\n    Callback = function(v)\n        Window:SetLines(v)\n    end,\n})\n\nlocal LineStyleDropdown = Settings:Dropdown({\n    Title = \"Line Style\",\n    Desc = \"Changes how the animated lines look.\",\n    Values = { \"Connected\", \"Smooth\" },\n    Default = function() return Window:GetLineStyle() end,\n    Callback = function(v)\n        Window:SetLineStyle(v)\n    end,\n})\n\nlocal Section = Settings:Section({\n    Title = \"Controls\",\n})\n\nlocal ToggleKeybind = Settings:Keybind({\n    Title = \"Keybind\",\n    Desc = \"Keybind to open / hide the UI.\",\n    Value = function() return Window:GetToggleKey().Name end,\n    Callback = function(v)\n        Window:SetToggleKey(Enum.KeyCode[v])\n    end,\n})\n\nlocal Section = Settings:Section({\n    Title = \"Performance\",\n})\n\nlocal setcap = setfpscap or set_fps_cap\nlocal FpsCap = Settings:Slider({\n    Title = \"FPS Cap\",\n    Desc = setcap and \"Caps your FPS at the selected value.\" or \"Your executor does not support setfpscap.\",\n    Min = 30,\n    Max = 250,\n    Default = 60,\n    Callback = function(v)\n        if setcap then setcap(v) end\n    end,\n})\n\nlocal okSpecs, specs = pcall(function() return GetSpecs() end)\nspecs = (okSpecs and type(specs) == \"table\") and specs or {}\n\nlocal FpsLabel = Settings:Label({\n    Title = \"FPS: ...\",\n})\nlocal CpuLabel = Settings:Label({\n    Title = \"CPU: \" .. tostring(specs.cpu or \"N/A\"),\n})\nlocal GpuLabel = Settings:Label({\n    Title = \"GPU: \" .. tostring(specs.gpu or \"N/A\"),\n})\n\n-- live FPS counter (stops when the hub is closed)\nlocal frames, last = 0, os.clock()\nlocal fpsConn\nfpsConn = game:GetService(\"RunService\").RenderStepped:Connect(function()\n    if Window.Destroyed then\n        fpsConn:Disconnect()\n        return\n    end\n    frames += 1\n    local now = os.clock()\n    if now - last >= 0.5 then\n        FpsLabel:Set(\"FPS: \" .. math.floor(frames / (now - last) + 0.5))\n        frames, last = 0, now\n    end\nend)";
+const LOAD_LINE = 'local SodaUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/kaisred/SodaUI/main/main.lua"))()';
+
+/* ======================================================================
+   helpers
+   ====================================================================== */
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const slug = s => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function hlLua(src) {
+  const re = /(--\[\[[\s\S]*?\]\](?:--)?|--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\[\[[\s\S]*?\]\])|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b|\b(local|function|end|return|if|then|else|elseif|for|in|do|while|repeat|until|not|and|or|break)\b|\b(nil|true|false)\b|\b(task|game|Enum|Color3|UDim2|Vector2|print|warn|setclipboard|os|loadstring|tostring|tonumber|math|string|table|workspace|pairs|ipairs)\b|([A-Za-z_]\w*)(?=\s*[({"])|(?<=[.:])([A-Za-z_]\w*)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? "t-com" : m[2] ? "t-str" : m[3] ? "t-num" : m[4] ? "t-kw" : m[5] ? "t-const" : m[6] ? "t-g" : m[7] ? "t-fn" : "t-prop";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+const CODES = [];
+const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+const dedent = s => {
+  s = s.replace(/^\n/, "").replace(/\s+$/, "");
+  const lines = s.split("\n");
+  const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+  return lines.map(l => l.slice(ind)).join("\n");
+};
+
+function Code(src, label) {
+  src = dedent(src);
+  const id = CODES.push(src) - 1;
+  return `<div class="code"><div class="code-top"><span class="label">${esc(label || "Lua")}</span>
+    <button class="copy" data-code="${id}" title="Copy">${COPY_SVG}</button></div>
+    <pre>${hlLua(src)}</pre></div>`;
+}
+
+function Tabs(tabs) {
+  const ids = tabs.map(t => CODES.push(dedent(t[1])) - 1);
+  return `<div class="code tabs"><div class="code-top">
+    ${tabs.map((t, i) => `<button class="tab-btn ${i ? "" : "on"}" data-i="${i}">${esc(t[0])}</button>`).join("")}
+    <button class="copy" data-code="${ids[0]}" data-ids="${ids.join(",")}" title="Copy">${COPY_SVG}</button></div>
+    ${tabs.map((t, i) => `<div class="pane ${i ? "" : "on"}"><pre>${hlLua(dedent(t[1]))}</pre></div>`).join("")}</div>`;
+}
+
+const H2 = t => `<h2 id="${slug(t)}">${t}<a class="anchor" href="#">#</a></h2>`;
+const H3 = t => `<h3 id="${slug(t)}">${t}<a class="anchor" href="#">#</a></h3>`;
+const P = t => `<p>${t}</p>`;
+const UL = items => `<ul class="list">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+const C = t => `<code class="ic">${esc(t)}</code>`;
+
+const ICONS = {
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+};
+const Callout = (type, title, body) => `<div class="callout ${type}">${ICONS[type]}<div><span class="ct">${title}</span>${body}</div></div>`;
+
+function Opts(rows) {
+  return `<table class="tbl"><tr><th>Option</th><th>Type</th><th>Description</th></tr>
+    ${rows.map(r => `<tr><td><code>${esc(r[0])}</code></td><td class="type">${esc(r[1])}</td><td>${r[2]}</td></tr>`).join("")}</table>`;
+}
+function Funcs(rows) {
+  return `<table class="tbl"><tr><th>Function</th><th>Description</th></tr>
+    ${rows.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${r[1]}</td></tr>`).join("")}</table>`;
+}
+const Cards = items => `<div class="cards">${items.map(c => `<a class="card" href="#/${c[0]}"><b>${c[1]}</b><span>${c[2]}</span></a>`).join("")}</div>`;
+
+const SVG_I = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>',
+  pad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>',
+};
+
+function WindowBanner() {
+  return `<div class="banner win">
+    <div class="sq" style="left:30%;top:6%;width:22%;height:40%"></div>
+    <div class="sq" style="left:52%;top:0;width:20%;height:8%"></div>
+    <div class="sq" style="left:52%;top:8%;width:20%;height:92%;background:rgba(255,255,255,.06)"></div>
+    <div class="sq" style="left:72%;top:8%;width:24%;height:84%;background:rgba(255,255,255,.08)"></div>
+    <div class="t1">Window</div>
+    <div class="mk-stage">
+      <div class="mk">
+        <div class="mk-top">
+          <svg class="lines" viewBox="0 0 470 34" preserveAspectRatio="none">
+            <path d="M0 12 C80 4 150 22 235 12 S390 4 470 14"/>
+            <path d="M0 22 C90 30 170 12 250 22 S400 30 470 20"/>
+          </svg>
+          <div class="mk-brand"><img src="${LOGO}" alt=""><b>Soda<span>.lol</span></b></div>
+          <div class="mk-btns"><span>–</span><span>×</span></div>
+        </div>
+        <div class="mk-body">
+          <div class="mk-side">
+            <div class="mk-tab on">${SVG_I.home}Home</div>
+            <div class="mk-tab">${SVG_I.code}Universal Scripts</div>
+            <div class="mk-tab">${SVG_I.pad}Baseplate</div>
+            <div class="mk-tab">${SVG_I.gear}Settings</div>
+            <div class="mk-user"><div class="mk-av"></div><div><b>SodaUser</b><i>@SodaUser</i></div></div>
+          </div>
+          <div class="mk-content">
+            <div class="mk-welcome">
+              <small>WELCOME BACK</small>
+              <h4>Welcome back, <span>SodaUser</span></h4>
+              <p>@SodaUser</p>
+              <div class="mk-av"></div>
+            </div>
+            <div class="mk-row"><div><b>Infinite Yield</b><i>Admin commands</i></div><div class="mk-pill">Execute</div></div>
+            <div class="mk-row"><div><b>Auto Farm</b><i>Farms for you</i></div><div class="mk-switch"></div></div>
+            <div class="mk-row"><div><b>WalkSpeed</b></div><div class="mk-slider"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mk-key">
+        <div class="mk-key-head"><div class="mk-key-icon">${SVG_I.key}</div><div><b>Key System</b><i>Soda.lol</i></div></div>
+        <p>Example Key System.</p>
+        <div class="mk-input">${SVG_I.key}Enter your key...</div>
+        <div class="mk-key-btns"><div class="sec">Copy Link</div><div class="pri">Enter</div></div>
+      </div>
+    </div>
+    <div class="t3">SodaUI Documentation</div>
+    <img class="corner" src="${LOGO}" alt="">
+  </div>`;
+}
+
+/* ======================================================================
+   pages
+   ====================================================================== */
+const PAGES = [];
+const page = (id, group, title, lead, body) => PAGES.push({ id, group, title, lead, body });
+
+/* ---------------- Introduction ---------------- */
+page("", "Introduction", "About SodaUI", "", () => `
+  <div class="banner">
+    <div class="sq" style="left:34%;top:9%;width:24%;height:42%"></div>
+    <div class="sq" style="left:58%;top:0;width:18%;height:9%"></div>
+    <div class="sq" style="left:58%;top:9%;width:18%;height:91%;background:rgba(255,255,255,.06)"></div>
+    <div class="sq" style="left:76%;top:9%;width:21%;height:82%;background:rgba(255,255,255,.08)"></div>
+    <div class="t1">SodaUI</div>
+    <div class="t2">Documentation</div>
+    <img src="${LOGO}" alt="">
+  </div>
+  ${H2("Why choose SodaUI?")}
+  <div class="badges">
+    <span class="badge" style="background:#a8e4c0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.06 4 20M14 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM19 13l.5 1.5L21 15l-1.5.5L19 17l-.5-1.5L17 15l1.5-.5z"/></svg>Modern Design</span>
+    <span class="badge" style="background:#c6f56b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>9 Themes</span>
+    <span class="badge" style="background:#ffd65a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>Open Source</span>
+    <span class="badge" style="background:#5ae1f0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Many Elements</span>
+    <span class="badge" style="background:#78b4ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>Key System</span>
+  </div>
+  ${P("SodaUI is a Roblox UI library for script hubs. You load it with one line, then build your hub with tabs, buttons, toggles, sliders, dropdowns, a key system, notifications and dialogs. The look matches the Soda.lol executor: dark cards, a mint accent, and smooth animations everywhere.")}
+  ${UL([
+    "Startup animation with the split Soda logo",
+    "9 themes, including <b>Sakura</b> (falling petals) and <b>Moonlit</b> (falling blood drops), plus a custom accent color picker",
+    "Animated top bar lines, user card and optional game tab",
+    "Key system with plain keys, Platoboost, Panda Development, Luarmor or your own service",
+    "Mobile support with a draggable open / hide button",
+  ])}
+  ${Callout("warn", "SodaUI is currently in Beta", "This project is still under active development. Bugs and unstable features may occur. Please report any problems you encounter on GitHub.")}
+  ${Cards([["load", "Load SodaUI", "Load SodaUI with loadstring"], ["window", "Window", "Create your hub window"], ["keysystem", "Key System", "Lock your hub behind a key"]])}
+`);
+
+/* ---------------- Setup ---------------- */
+page("load", "Setup", "Load SodaUI", "Load SodaUI with loadstring", () => `
+  ${H2("Load method")}
+  ${P("Put your whole hub inside " + C("task.spawn(function() ... end)") + " and load the library at the top of it.")}
+  ${Code(`
+    task.spawn(function()
+        ${LOAD_LINE}
+
+        -- your hub goes here (Window, Tabs, Buttons...)
+    end)
+  `)}
+  ${Callout("info", "Why task.spawn?", "Some executors can't wait for HTTP downloads in the main script thread and throw <b>attempt to yield across metamethod/C-call boundary</b>. <b>task.spawn</b> runs your hub in its own thread, so it loads on every executor.")}
+  ${H2("Minimal example")}
+  ${Code(`
+    task.spawn(function()
+        ${LOAD_LINE}
+
+        local Window = SodaUI:CreateWindow({
+            Title = "Soda.lol",
+            Icon = "SodaLogo",
+            Folder = "SodaLolScriptHub",
+        })
+
+        local Tab = Window:Tab({
+            Title = "Home",
+            Icon = "home",
+        })
+
+        local Button = Tab:Button({
+            Title = "Button",
+            Desc = "Test Button",
+            Callback = function()
+                print("pressed")
+            end,
+        })
+    end)
+  `)}
+  ${P("Every example in these docs goes inside that " + C("task.spawn") + " block, after the loadstring line.")}
+  ${H2("Library functions")}
+  ${Funcs([
+    ["SodaUI:CreateWindow({...})", 'Creates the hub window. See <a href="#/window" style="color:var(--accent)">Window</a>.'],
+    ["SodaUI:Notify({...})", 'Shows a notification. See <a href="#/notification" style="color:var(--accent)">Notification</a>.'],
+    ["SodaUI.Services", 'Key services. Add your own here. See <a href="#/keysystem" style="color:var(--accent)">Key System</a>.'],
+    ["SodaUI.Version", "Library version string."],
+  ])}
+`);
+
+page("themes", "Setup", "Themes", "Built-in color themes", () => `
+  ${H2("Using a theme")}
+  ${Code(`
+    local Window = SodaUI:CreateWindow({
+        Title = "Soda.lol",
+        Theme = "Sakura",
+    })
+  `)}
+  ${H2("Available themes")}
+  <div class="swatches">
+    ${[["Default", "#a8e4c0", "Mint"], ["Dark", "#c8ccd2", "Blacker UI, silver accent"], ["Red", "#ff6e6e", ""], ["Orange", "#ffaa5a", ""], ["Blue", "#78b4ff", ""], ["Yellow", "#ffd65a", ""], ["Cyan", "#5ae1f0", ""], ["Sakura", "#ffaacd", "Falling sakura petals"], ["Moonlit", "#c82d3c", "Dark red, falling blood drops"]]
+      .map(t => `<div class="sw"><div style="background:linear-gradient(135deg,#131416 0%,#131416 45%,${t[1]} 100%)"></div><p>${t[0]}<span>${t[2] || t[1]}</span></p></div>`).join("")}
+  </div>
+  ${H2("Switching theme")}
+  ${Code(`Window:SetTheme("Moonlit")`)}
+  ${P('Want a theme picker in your hub? Paste the <a href="#/settings" style="color:var(--accent)">Premade Settings Tab</a>.')}
+  ${H2("Custom accent")}
+  ${P("Any color can become the accent. Buttons, sliders, toggles, the logo, the shimmer and the animated lines all follow it. A custom accent on Sakura / Moonlit removes their effects.")}
+  ${Code(`Window:SetAccent(Color3.fromRGB(255, 200, 0))`)}
+`);
+
+/* ---------------- UI ---------------- */
+page("window", "UI", "Window", "The main hub window", () => `
+  ${WindowBanner()}
+  ${H2("Create a Window")}
+  ${Code(`
+    local Window = SodaUI:CreateWindow({
+        Title = "Soda.lol",
+        Icon = "SodaLogo", -- "SodaLogo" or a lucide icon
+        Folder = "SodaLolScriptHub",
+
+        -- ↓ This all is Optional. You can remove it.
+        Theme = "Default",
+        ToggleKey = Enum.KeyCode.K,
+        AnimatedLines = false,
+        LineStyle = "Connected",
+        Resizable = true, -- drag the corners to make the window bigger / smaller
+        DefaultSize = "100%", -- "80%" = smaller, "130%" = bigger
+
+        --       remove this all,
+        -- !  ↓  if you DON'T need the key system
+        KeySys = true,
+        KeySystem = {
+            -- ↓ Optional. You can remove it.
+            Key = { "1234", "5678" },
+
+            Note = "Example Key System.",
+
+            -- ↓ Optional. You can remove it.
+            Thumbnail = {
+                Image = "rbxassetid://",
+                Title = "Thumbnail",
+            },
+
+            -- ↓ Optional. You can remove it.
+            URL = "YOUR LINK TO GET KEY (Discord, Linkvertise, Pastebin, etc.)",
+
+            -- ↓ Optional. You can remove it.
+            SaveKey = false, -- automatically save and load the key.
+
+            -- ↓ Optional. You can remove it.
+            -- API = {} ← Services. Read about it in Key System
+        },
+    })
+  `)}
+  ${H2("Options")}
+  ${Opts([
+    ["Title", "string", "Shown in the top bar and on the startup screen. Text after the first <b>.</b> gets the accent color."],
+    ["Icon", "string", '<b>"SodaLogo"</b> (default, split logo with the startup animation) or any <a href="#/icons" style="color:var(--accent)">icon</a>.'],
+    ["Folder", "string", "Folder in the executor workspace for the hub's files (logo, images, saved key). Default <b>SodaLolScriptHub</b>."],
+    ["Theme", "string", 'One of the <a href="#/themes" style="color:var(--accent)">themes</a>. Default <b>"Default"</b>.'],
+    ["ToggleKey", "Enum.KeyCode", "Key to show / hide the UI. Default <b>K</b>."],
+    ["AnimatedLines", "boolean", "Animated lines in the top bar when the hub loads."],
+    ["LineStyle", "string", '<b>"Connected"</b> or <b>"Smooth"</b>.'],
+    ["Resizable", "boolean", "Default <b>true</b>. Shows two small curved lines (top left and bottom right corner) in the theme color. Drag either one to make the whole window bigger or smaller."],
+    ["DefaultSize", "string / number", 'Starting size. <b>"100%"</b> (or <b>100</b>) is the normal size, <b>"70%"</b> is smaller, <b>"130%"</b> is bigger. Also accepts <b>0.7</b> / <b>1.3</b>. Works with or without Resizable.'],
+    ["KeySys", "boolean", "<b>true</b> shows the key system, <b>false</b> hides it while keeping the KeySystem table in your script."],
+    ["KeySystem", "table", 'Key system settings. See <a href="#/keysystem" style="color:var(--accent)">Key System</a>.'],
+  ])}
+  ${H2("Resizing")}
+  ${P("Resizing scales the whole window, like WindUI: everything shrinks or grows together, so nothing gets cut off.")}
+  ${UL([
+    "Drag a corner outwards to make it bigger, inwards to make it smaller.",
+    "It can't get bigger than your screen or smaller than 25%.",
+    "The size stays the same when the theme or accent is changed.",
+    "<b>Resizable = false</b> hides the corner lines. <b>DefaultSize</b> and <b>Window:SetSize</b> still work.",
+  ])}
+  ${Code(`
+    local Window = SodaUI:CreateWindow({
+        Title = "Soda.lol",
+        Resizable = false,
+        DefaultSize = "80%", -- a bit smaller than normal
+    })
+
+    -- later, from a button or slider:
+    Window:SetSize("120%")
+  `)}
+  ${H2("Window functions")}
+  ${Funcs([
+    ["Window:Tab({...})", 'Creates a <a href="#/tab" style="color:var(--accent)">tab</a>.'],
+    ["Window:UserLabel()", 'Adds the <a href="#/userlabel" style="color:var(--accent)">user card</a>.'],
+    ["Window:Game({ PlaceId = 123 })", 'Game-specific scripts. See <a href="#/game" style="color:var(--accent)">Game Scripts</a>.'],
+    ["Window:Dialog({...})", 'Opens a <a href="#/dialog" style="color:var(--accent)">dialog</a>.'],
+    ["Window:Notify({...})", "Same as <b>SodaUI:Notify</b>."],
+    ["Window:Show() / Hide() / Toggle()", "Show or hide the UI."],
+    ["Window:Destroy()", "Closes the UI completely."],
+    ["Window:SelectTab(Tab)", "Opens a tab."],
+    ["Window:SetSize(\"80%\")", 'Changes the window size (same values as <b>DefaultSize</b>).'],
+    ["Window:GetSize()", "Current size in percent, e.g. <b>100</b>."],
+    ["Window:SetToggleKey(Enum.KeyCode.G)", 'Changes the show / hide key (also accepts <b>"G"</b>).'],
+    ["Window:SetLines(true)", "Turns the animated lines on / off."],
+    ["Window:SetLineStyle(\"Smooth\")", '<b>"Connected"</b> or <b>"Smooth"</b>.'],
+    ["Window:SetTheme(\"Sakura\")", 'Switches <a href="#/themes" style="color:var(--accent)">theme</a> (rebuilds the hub, resets a custom accent).'],
+    ["Window:SetAccent(Color3)", "Custom accent color (rebuilds the hub)."],
+    ["Window:GetTheme() / GetAccent()", "Current theme name / accent color."],
+    ["Window:GetToggleKey()", "Current show / hide key (Enum.KeyCode)."],
+    ["Window:GetLines() / GetLineStyle()", "Current animated lines state / style."],
+  ])}
+  ${H2("Window fields")}
+  ${Funcs([
+    ["Window.GameName", "Exact name of the current game."],
+    ["Window.Visible", "<b>true</b> while the UI is shown."],
+    ["Window.GameTab", "The game tab (only exists after you call <b>Window:Game</b>)."],
+    ["Window.Destroyed", "<b>true</b> once the hub was closed."],
+  ])}
+  ${Callout("info", "One window at a time", "Running the script again closes the old window first.")}
+`);
+
+page("keysystem", "UI", "Key System", "Lock your hub behind a key", () => `
+  ${P("The key system is set with the " + C("KeySystem") + " table inside " + C("SodaUI:CreateWindow") + ". With " + C("KeySys = true") + " the hub loads normally, then a key panel appears in the middle of it. The hub behind it is blurred and darkened until the key is accepted.")}
+  ${H2("Plain keys")}
+  ${P("The simplest key system: a list of keys and a link where users get one.")}
+  ${Code(`
+    local Window = SodaUI:CreateWindow({
+        -- ...
+
+        KeySys = true,
+        KeySystem = {
+            Key = { "1234", "5678" },
+            Note = "Example Key System.",
+            URL = "https://discord.gg/yourserver", -- copied by "Copy Link"
+            SaveKey = false,
+        },
+    })
+  `)}
+  ${H2("Options")}
+  ${Opts([
+    ["Key", "table / string", "Keys that unlock the hub. A single <b>\"1234\"</b> also works."],
+    ["Note", "string", "Text under the panel title."],
+    ["Title", "string", "Panel title. Default <b>\"Key System\"</b>."],
+    ["Placeholder", "string", "Hint in the key box."],
+    ["Thumbnail", "table", "<b>{ Image, Title }</b>, a picture on the left side of the panel."],
+    ["URL", "string", "Copied by <b>Copy Link</b> when there are no services."],
+    ["SaveKey", "boolean", "Saves the key that worked and checks it automatically next time."],
+    ["API", "table", "Key services, see below."],
+  ])}
+  ${H2("Services")}
+  ${UL([
+    '<a href="https://platoboost.com" target="_blank" style="color:var(--accent)">Platoboost</a> (platoboost.com)',
+    '<a href="https://pandadevelopment.net" target="_blank" style="color:var(--accent)">Panda Development</a> (pandadevelopment.net)',
+    '<a href="https://luarmor.net" target="_blank" style="color:var(--accent)">Luarmor</a> (luarmor.net)',
+    'Your own service (see <a href="#/keysystem" data-jump="custom-service" style="color:var(--accent)">Custom service</a>)',
+  ])}
+  ${P("More services will be soon.")}
+  ${Tabs([
+    ["Example", `
+      local Window = SodaUI:CreateWindow({
+          -- ...
+
+          KeySys = true,
+          KeySystem = {
+              Note = "Example Key System. With platoboost, etc.",
+              API = {
+                  { -- Platoboost
+                      --[[ Here you can write your title and icon --]]
+                      Title = "Platoboost", -- optional . you can remove it
+                      Icon = "rbxassetid://", -- optional . you can remove it
+
+                      Type = "platoboost", -- type
+                      ServiceId = 1234, -- service id
+                      Secret = "platoboost-secret", -- platoboost secret
+                  },
+                  { -- Panda development
+                      Type = "pandadevelopment", -- type
+                      ServiceId = "myServiceId", -- service id
+                  },
+              },
+          },
+      })
+    `],
+    ["Platoboost", `
+      local Window = SodaUI:CreateWindow({
+          -- ...
+
+          KeySys = true,
+          KeySystem = {
+              Note = "Example Key System. With platoboost.",
+              API = {
+                  { -- Platoboost
+                      Type = "platoboost", -- type
+                      ServiceId = 1234, -- service id
+                      Secret = "platoboost-secret", -- platoboost secret
+                  },
+              },
+          },
+      })
+    `],
+    ["Panda development", `
+      local Window = SodaUI:CreateWindow({
+          -- ...
+
+          KeySys = true,
+          KeySystem = {
+              Note = "Example Key System. With pandadevelopment.",
+              API = {
+                  { -- Panda development
+                      Type = "pandadevelopment", -- type
+                      ServiceId = "myServiceId", -- service id
+                  },
+              },
+          },
+      })
+    `],
+    ["Luarmor", `
+      local Window = SodaUI:CreateWindow({
+          -- ...
+
+          KeySys = true,
+          KeySystem = {
+              Note = "Example Key System. With luarmor.",
+              API = {
+                  { -- Luarmor
+                      Type = "luarmor", -- type
+                      ScriptId = "1234", -- script id
+                      Discord = "https://discord.gg/yourserver", -- DISCORD server link
+                  },
+              },
+          },
+      })
+    `],
+  ])}
+  ${UL([
+    "Optional per service: <b>Title</b> and <b>Icon</b> change the service button.",
+    "With more than one API entry, buttons let the user pick the service.",
+    "The <b>Key</b> list (if any) is checked first, then the selected service.",
+    "<b>Copy Link</b> copies the selected service's get-key link (Luarmor copies the Discord link).",
+    "Keep your Platoboost <b>Secret</b> private and obfuscate your script before sharing it.",
+  ])}
+
+  ${H2("Custom service")}
+  ${Callout("info", "Where does it go?", "Define your service <b>right after the loadstring line and BEFORE SodaUI:CreateWindow</b>. CreateWindow looks the service up by its name, so it has to exist first.")}
+  ${Code(`
+    task.spawn(function()
+        ${LOAD_LINE}
+
+        -- 1. your service (BEFORE CreateWindow)
+        --                  ↓ Change this to your service name
+        SodaUI.Services.mysuperservice = {
+            Name = "My Super Service",
+            Icon = "droplet", -- <-- lucide or rbxassetid or raw link to img
+
+            Args = { "ServiceId", "SuperId" }, --      <- \\
+                                               --         |
+            New = function(ServiceId, SuperId) -- <------ | Args!
+
+                local function validateKey(key) -- <--- this too important!!!
+                    -- your function to validate the key (e.g. a request to your server)
+                    if key == "my-key" then
+                        -- 3rd value (optional): when the key expires (unix time), -1 = lifetime
+                        return true, "Key is valid!", os.time() + 86400
+                    end
+                    return false, "Key is invalid!"
+                end
+
+                local function copyLink()
+                    return setclipboard("link to key system service.")
+                end
+
+                return {
+                    --↓↓ do not change this!!
+                    Verify = validateKey, -- <-- important!!!
+                    Copy = copyLink, -- <-- important!!!
+                }
+            end,
+        }
+
+        -- 2. the window, using it
+        local Window = SodaUI:CreateWindow({
+            -- ...
+
+            KeySys = true,
+            KeySystem = {
+                Note = "...",
+                API = {
+                    {
+                        Type = "mysuperservice",
+                        ServiceId = 1234,
+                        SuperId = 1234,
+                    },
+                },
+            },
+        })
+    end)
+  `)}
+  ${UL([
+    "<b>Args</b> lists the field names read from your API entry. They are passed to <b>New</b> in that order.",
+    "<b>New</b> must return <b>Verify</b> (returns <b>valid, message, expires?</b>) and <b>Copy</b>.",
+  ])}
+
+  ${H2("Key duration")}
+  ${P("When the key system is on and the service reports when the key expires, the <a href=\"#/userlabel\" style=\"color:var(--accent)\">user card</a> shows a live countdown: <b>Key: 2d 4h 10m left</b>, <b>Key: Lifetime</b> or <b>Key: Expired</b>.")}
+  ${Opts([
+    ["Luarmor", "built in", "Yes (reports expiry / lifetime)."],
+    ["Panda Development", "built in", "Yes, when Panda sends an expire date."],
+    ["Platoboost", "built in", "No (its API doesn't report it)."],
+    ["Plain keys", "Key = {...}", "No."],
+    ["Your own service", "custom", "Yes, if Verify returns a 3rd value."],
+  ])}
+
+  ${H2("Turning it off")}
+  ${P("Set " + C("KeySys = false") + " to keep the KeySystem table in your script but not show the key panel, or remove the whole KeySystem table.")}
+`);
+
+page("tab", "UI", "Tab", "Pages in the sidebar", () => `
+  ${Code(`
+    local Tab = Window:Tab({
+        Title = "Universal Scripts",
+        Icon = "code", -- optional
+    })
+  `)}
+  ${Opts([
+    ["Title", "string", "Name in the sidebar."],
+    ["Icon", "string", 'Optional <a href="#/icons" style="color:var(--accent)">icon</a>.'],
+  ])}
+  ${UL([
+    "The first tab you create opens when the hub loads.",
+    "Tabs appear in the order you create them. The game tab always stays at the bottom.",
+    "Every element can be added to any tab.",
+  ])}
+`);
+
+page("dialog", "UI", "Dialog", "A popup in the middle of the hub", () => `
+  ${Code(`
+    local Dialog = Window:Dialog({
+        Icon = "bird",
+        Title = "Dialog Title",
+        Content = "Content Text",
+        Buttons = {
+            {
+                Title = "Cancel",
+                Callback = function()
+                    print("Cancelled!")
+                end,
+            },
+            {
+                Title = "Confirm",
+                Callback = function()
+                    print("Confirmed!")
+                end,
+            },
+        },
+    })
+  `)}
+  ${Opts([
+    ["Icon", "string", "Optional icon next to the title."],
+    ["Title", "string", "Dialog title."],
+    ["Content", "string", "Optional text. Long text wraps."],
+    ["Buttons", "table", "<b>{ Title, Callback, Variant }</b> per button. Variant: <b>\"Primary\"</b> (filled) or <b>\"Secondary\"</b> (outlined). By default the last button is Primary."],
+  ])}
+  ${P("Every button runs its callback and closes the dialog. The × in the corner closes it without a callback.")}
+  ${Funcs([["Dialog:Close()", "Closes it with the fade-out animation."], ["Dialog:Show()", "Reopens the same dialog."]])}
+`);
+
+page("notification", "UI", "Notification", "Toast messages in the corner", () => `
+  ${Code(`
+    SodaUI:Notify({
+        Title = "Notification Title",
+        Content = "Notification Content example!",
+        Duration = 3, -- 3 seconds
+        Icon = "bird",
+    })
+  `)}
+  ${Opts([
+    ["Title", "string", "Bold title."],
+    ["Content", "string", "Optional text."],
+    ["Duration", "number", "Seconds before it closes. Default 3."],
+    ["Icon", "string", "Optional icon."],
+  ])}
+  ${P("Notifications slide in at the bottom right, stack, and close early when clicked. They work while the hub is hidden. <b>Window:Notify</b> does the same.")}
+  ${Code(`
+    local N = SodaUI:Notify({ Title = "Hi" })
+    N.Close()
+  `)}
+`);
+
+page("userlabel", "UI", "User Label", "Player card in the corner", () => `
+  ${Code(`local UserLabel = Window:UserLabel()`)}
+  ${P("Shows the player's avatar, display name and @username in the bottom left corner. It's not clickable and you can drag the window from it. When the key system is on and the service reports it, a third line shows the key duration.")}
+`);
+
+page("game", "UI", "Game Scripts", "Buttons only for a specific game", () => `
+  ${P("The game tab only appears when your script calls <b>Window:Game(...)</b>, so a normal script without game scripts doesn't get it. It is named after the current game. Its label says <b>Game supported! enjoy the scripts</b> or <b>Game not supported yet! Might be soon</b>.")}
+  ${Code(`
+    local Game = Window:Game({
+        PlaceId = 1234567890, -- or a list: { 123, 456 }
+    })
+
+    local Button = Game:Button({
+        Title = "Script Name",
+        Callback = function()
+            -- your script
+        end,
+    })
+  `)}
+  ${P("When you're not in that game, everything added to " + C("Game") + " is ignored.")}
+`);
+
+/* ---------------- Elements ---------------- */
+page("button", "Elements", "Button", "Runs a function when clicked", () => `
+  ${Code(`
+    local Button = Tab:Button({
+        Title = "Button",
+        Desc = "Test Button",
+        Icon = "zap",
+        Locked = false,
+        Callback = function()
+            print("pressed")
+        end,
+    })
+  `)}
+  ${Opts([
+    ["Title", "string", "Button text."],
+    ["Desc", "string", "Optional description."],
+    ["Icon", "string", "Optional icon, <b>\"\"</b> for none."],
+    ["ButtonText", "string", "Text on the right button. Default <b>\"Execute\"</b>."],
+    ["Locked", "boolean", "Greyed out and can't be clicked."],
+    ["Callback", "function", "Runs when clicked."],
+  ])}
+  ${Funcs([["Button:SetTitle(text)", ""], ["Button:SetDesc(text)", ""], ["Button:Lock()", ""], ["Button:Unlock()", ""]])}
+`);
+
+page("colorpicker", "Elements", "Colorpicker", "Pick any color", () => `
+  ${Code(`
+    local Colorpicker = Tab:Colorpicker({
+        Title = "Colorpicker",
+        Desc = "Colorpicker Description",
+        Default = Color3.fromRGB(0, 255, 0),
+        Transparency = 0,
+        Locked = false,
+        Callback = function(color, transparency)
+            print("Background color: " .. tostring(color))
+        end,
+    })
+  `)}
+  ${Opts([
+    ["Default", "Color3", "Starting color."],
+    ["Transparency", "number", "Optional. Adds a transparency bar."],
+    ["Locked", "boolean", "Greyed out."],
+    ["Callback", "function", "Runs when <b>Apply</b> is pressed, gets <b>color, transparency</b>."],
+  ])}
+  ${P("Opens a picker with a color square, hue bar, hex and RGB boxes and an old/new preview.")}
+  ${Funcs([["Colorpicker:Set(color, transparency)", "Changes it and runs the callback."], ["Colorpicker:Get()", "Returns color, transparency."]])}
+`);
+
+page("dropdown", "Elements", "Dropdown", "Pick one value from a list", () => `
+  ${Code(`
+    local Dropdown = Tab:Dropdown({
+        Title = "Dropdown",
+        Desc = "Optional",
+        Values = { "One", "Two", "Three" },
+        Default = "One",
+        Callback = function(value)
+            print(value)
+        end,
+    })
+  `)}
+  ${P("When closed it shows the current value. Click it to open the list.")}
+  ${Funcs([["Dropdown:Set(value)", "Changes the value (doesn't run the callback)."], ["Dropdown:Get()", "Current value."]])}
+`);
+
+page("information", "Elements", "Information", "Version info card with up to 4 boxes", () => `
+  ${Code(`
+    local Information = Tab:Information({
+        Title = "SODA.LOL SCRIPTHUB",
+        Version = "v0.3.8",
+        Desc = "Version Information",
+        Tab1 = { Enabled = true,  Title = "Status",            Value = "Operational", Icon = "circle-check", Accent = true },
+        Tab2 = { Enabled = true,  Title = "Supported Version", Value = "version-abc", Icon = "refresh-cw" },
+        Tab3 = { Enabled = true,  Title = "Stability",         Value = "Stable",      Icon = "file-text" },
+        Tab4 = { Enabled = false, Title = "Tab 4",             Value = "Value",       Icon = "activity" },
+    })
+  `)}
+  ${P("Up to 4 boxes. Enabled ones share the width. <b>Accent = true</b> colors the value.")}
+`);
+
+page("input", "Elements", "Input", "A text box", () => `
+  ${Code(`
+    local Input = Tab:Input({
+        Title = "Input",
+        Desc = "Input Description",
+        Value = "Default value",
+        InputIcon = "bird",
+        Type = "Input", -- or "Textarea"
+        Placeholder = "Enter text...",
+        Locked = false,
+        Callback = function(input)
+            print("text entered: " .. input)
+        end,
+    })
+  `)}
+  ${Opts([
+    ["Value", "string", "Text already in the box."],
+    ["InputIcon", "string", "Optional icon inside the box."],
+    ["Type", "string", '<b>"Input"</b> (one line) or <b>"Textarea"</b> (big box).'],
+    ["Placeholder", "string", "Grey hint when empty."],
+    ["Callback", "function", "Runs when you click out of the box or press Enter."],
+  ])}
+  ${Funcs([["Input:Set(text)", ""], ["Input:Get()", ""]])}
+`);
+
+page("keybind", "Elements", "Keybind", "Pick a key", () => `
+  ${Code(`
+    local Keybind = Tab:Keybind({
+        Title = "Keybind",
+        Desc = "Keybind to open ui",
+        Value = "G",
+        Locked = false,
+        Callback = function(v)
+            Window:SetToggleKey(Enum.KeyCode[v])
+        end,
+    })
+  `)}
+  ${P("Click it, then press a key. Escape / Backspace cancels. The callback gets the key name, e.g. <b>\"G\"</b>.")}
+  ${Funcs([["Keybind:Set(\"H\")", ""], ["Keybind:Get()", ""]])}
+`);
+
+page("label", "Elements", "Label", "Text with an optional image and button", () => `
+  ${Code(`
+    local Label = Tab:Label({
+        Title = "0 Games Supported",
+        Desc = "Game names here",
+        Image = "gamepad-2",
+        ImageSize = 48,
+        Button = false,
+        ButtonText = "Execute",
+        Callback = function()
+            print("Label button pressed")
+        end,
+    })
+  `)}
+  ${Opts([
+    ["Title / Desc", "string", "Bold title and grey description. Long text wraps."],
+    ["Image", "string", "Optional image on the left (lucide, rbxassetid, PNG file or PNG link)."],
+    ["ImageSize", "number", "Default 40."],
+    ["Color", "Color3", "Optional title color."],
+    ["Button", "boolean", "<b>true</b> adds a button on the right that runs <b>Callback</b>."],
+  ])}
+  ${P("Short version: " + C('Tab:Label("Some text")'))}
+  ${Funcs([["Label:Set(text)", "Same as SetTitle."], ["Label:SetTitle(text)", ""], ["Label:SetDesc(text)", ""], ["Label:SetColor(Color3)", ""], ["Label:SetImage(icon)", ""]])}
+`);
+
+page("labelv2", "Elements", "LabelV2", "Changelog card", () => `
+  ${Code(`
+    local LabelV2 = Tab:LabelV2({
+        Title = "Changelog",
+        Desc = "- Clients now auto selects - Updated to the latest Roblox version",
+        VersionTag = "v0.3.8",
+    })
+  `)}
+  ${P("A card with an animated heart, title, description and a version tag on the right.")}
+  ${Funcs([["LabelV2:SetTitle(text)", ""], ["LabelV2:SetDesc(text)", ""], ["LabelV2:SetVersionTag(text)", ""]])}
+`);
+
+page("section", "Elements", "Section", "Separates elements", () => `
+  ${Code(`
+    local Section = Tab:Section({
+        Title = "Main",
+    })
+  `)}
+  ${P("Everything under it is grouped under the section title. Add as many as you like.")}
+  ${Funcs([["Section:Set(text)", "Changes the title."]])}
+`);
+
+page("slider", "Elements", "Slider", "Pick a number", () => `
+  ${Code(`
+    local Slider = Tab:Slider({
+        Title = "Speed",
+        Desc = "Optional",
+        Min = 16,
+        Max = 100,
+        Default = 16,
+        Increment = 1,
+        Suffix = " studs",
+        Callback = function(value)
+            print(value)
+        end,
+    })
+  `)}
+  ${Funcs([["Slider:Set(value)", ""], ["Slider:Get()", ""]])}
+`);
+
+page("toggle", "Elements", "Toggle", "On / off switch", () => `
+  ${Code(`
+    local Toggle = Tab:Toggle({
+        Title = "Toggle",
+        Desc = "Optional",
+        Default = false,
+        Callback = function(state)
+            print(state)
+        end,
+    })
+  `)}
+  ${Funcs([["Toggle:Set(true)", "Changes it and runs the callback."], ["Toggle:Get()", "true / false"]])}
+`);
+
+page("welcome", "Elements", "Welcome", "Animated welcome card", () => `
+  ${Code(`
+    local Welcome = Tab:Welcome({
+        Title = "WELCOME BACK",
+        MainTitle = "Welcome back, {display}",
+        Desc = "@{user}",
+        Animated = true,
+    })
+  `)}
+  ${P("<b>{display}</b> = display name, <b>{user}</b> = username. The first one in MainTitle gets the colored shimmer. Shows the player's avatar on the right. <b>Animated = false</b> turns the moving gradient, shine and shimmer off.")}
+`);
+
+/* ---------------- Other ---------------- */
+page("icons", "Other", "Icons", "Where icons and images come from", () => `
+  ${P("Anywhere an icon or image is accepted you can use:")}
+  ${Opts([
+    ['"home"', "Lucide", 'Lucide icon name from <a href="https://lucide.dev" target="_blank" style="color:var(--accent)">lucide.dev</a>. Takes the theme color.'],
+    ['"rbxassetid://123"', "Roblox", "Roblox asset."],
+    ['"mylogo.png"', "file", "PNG in your executor workspace."],
+    ['"https://.../image.png"', "link", "PNG link, downloaded once into your Folder."],
+  ])}
+  ${Callout("info", "Icon not showing?", "Some new lucide.dev icons don't exist in the Roblox icon pack. The console then shows <b>[Soda] Icon \"...\" was not found in Lucide</b>. If your executor can't download at all, put <b>lucide-roblox.luau</b> in its workspace folder.")}
+`);
+
+page("mobile", "Other", "Mobile", "Phones and tablets", () => `
+  ${UL([
+    "The hub is smaller on phones and tablets.",
+    "A round button with your icon and a theme-colored outline opens / hides it. Drag it to move it.",
+    "Petal and blood drop effects never appear on the button.",
+  ])}
+  ${P("Test it in Roblox Studio with Test → Device and a phone preset.")}
+`);
+
+page("settings", "Other", "Premade Settings Tab", "Copy, paste, done", () => `
+  ${P("SodaUI doesn't add a Settings tab by itself, so you can build your own however you like. This one is ready to go: theme picker, accent color, animated lines, toggle keybind, FPS cap and FPS / CPU / GPU labels.")}
+  ${Callout("info", "Where does it go?", "Paste it <b>inside your task.spawn block</b>, after <b>SodaUI:CreateWindow</b> and your other tabs. <b>LayoutOrder = 9999</b> keeps it at the bottom of the sidebar.")}
+  ${Code(SETTINGS_TAB, "Settings tab")}
+  ${H2("How it works")}
+  ${UL([
+    "Every element uses the normal <b>Window</b> functions: <b>SetTheme</b>, <b>SetAccent</b>, <b>SetLines</b>, <b>SetLineStyle</b>, <b>SetToggleKey</b>.",
+    "Changing theme or accent rebuilds the hub and reopens it on the same tab.",
+    "<b>Default = function() ... end</b>: when Default (or Value) is a function, it's called when the element is built. After a theme switch the dropdown / toggle / picker then shows the current value instead of the old one.",
+    "Remove any part you don't want, or move them into your own tabs.",
+  ])}
+`);
+
+page("faq", "Other", "FAQ", "Common problems", () => `
+  ${H3("attempt to yield across metamethod/C-call boundary")}
+  ${P("Put your hub inside " + C("task.spawn(function() ... end)") + ' (see <a href="#/load" style="color:var(--accent)">Load SodaUI</a>).')}
+  ${H3("Icons are missing")}
+  ${P('Check the icon name on lucide.dev, or see <a href="#/icons" style="color:var(--accent)">Icons</a>. Without HTTP, put lucide-roblox.luau in the workspace folder.')}
+  ${H3("The logo shows a plain S")}
+  ${P("Your executor doesn't support writefile / getcustomasset, so the split logo images can't load.")}
+  ${H3("How do I turn off the key system?")}
+  ${P(C("KeySys = false") + " or remove the KeySystem table.")}
+  ${H3("Where are files saved?")}
+  ${P("In <b>workspace/&lt;Folder&gt;</b> of your executor (default SodaLolScriptHub): logo pieces, downloaded images, saved key, cached Lucide icons.")}
+  ${H3("Where is the Settings tab?")}
+  ${P('There is no built-in one, so you can make your own. Copy the <a href="#/settings" style="color:var(--accent)">Premade Settings Tab</a> if you want the default one.')}
+  ${H3("Can I have two windows?")}
+  ${P("No, running the script again closes the old window.")}
+`);
+
+/* ======================================================================
+   rendering
+   ====================================================================== */
+const nav = document.getElementById("nav");
+const article = document.getElementById("article");
+const toc = document.getElementById("toc");
+
+function buildNav(filter) {
+  filter = (filter || "").toLowerCase();
+  let html = "", group = null;
+  for (const pg of PAGES) {
+    if (filter && !pg.title.toLowerCase().includes(filter) && !pg.group.toLowerCase().includes(filter)) continue;
+    if (pg.group !== group) { group = pg.group; html += `<div class="group-title">${group}</div>`; }
+    html += `<a class="nav-link" data-id="${pg.id}" href="#/${pg.id}">${pg.title}</a>`;
+  }
+  nav.innerHTML = html || '<div class="nav-link">No results</div>';
+  markActive();
+}
+
+function current() {
+  const id = location.hash.replace(/^#\/?/, "").split("#")[0];
+  return PAGES.find(p => p.id === id) || PAGES[0];
+}
+function markActive() {
+  const id = current().id;
+  nav.querySelectorAll(".nav-link").forEach(a => a.classList.toggle("active", a.dataset.id === id));
+}
+
+function render() {
+  const pg = current();
+  const i = PAGES.indexOf(pg);
+  CODES.length = 0;
+  const prev = PAGES[i - 1], next = PAGES[i + 1];
+  article.innerHTML = `<h1>${pg.title}</h1>${pg.lead ? `<p class="lead">${pg.lead}</p>` : ""}${pg.body()}
+    <div class="pager">
+      ${prev ? `<a href="#/${prev.id}"><small>Previous</small>${prev.title}</a>` : ""}
+      ${next ? `<a class="next" href="#/${next.id}"><small>Next</small>${next.title}</a>` : ""}
+    </div>`;
+  document.title = (pg.id ? pg.title + " | " : "") + "SodaUI Documentation";
+
+  // headings: anchors + toc
+  const heads = [...article.querySelectorAll("h2, h3")];
+  heads.forEach(h => {
+    const a = h.querySelector("a.anchor");
+    if (a) a.addEventListener("click", e => { e.preventDefault(); scrollToId(h.id); });
+  });
+  toc.innerHTML = heads.length
+    ? `<div class="toc-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h12M3 18h16"/></svg>On this page</div>` +
+      heads.map(h => `<a href="#" data-target="${h.id}" class="${h.tagName === "H3" ? "sub" : ""}">${h.childNodes[0].textContent}</a>`).join("")
+    : "";
+  toc.querySelectorAll("a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); scrollToId(a.dataset.target); }));
+  article.querySelectorAll("a[data-jump]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); scrollToId(a.dataset.jump); }));
+
+  // code tabs
+  article.querySelectorAll(".code.tabs").forEach(box => {
+    const btns = box.querySelectorAll(".tab-btn"), panes = box.querySelectorAll(".pane"), copy = box.querySelector(".copy");
+    const ids = copy.dataset.ids.split(",");
+    btns.forEach(b => b.addEventListener("click", () => {
+      btns.forEach(x => x.classList.toggle("on", x === b));
+      panes.forEach((p, k) => p.classList.toggle("on", String(k) === b.dataset.i));
+      copy.dataset.code = ids[b.dataset.i];
+    }));
+  });
+
+  // copy buttons
+  article.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", () => {
+    const text = CODES[+btn.dataset.code];
+    const done = () => { btn.innerHTML = CHECK_SVG; setTimeout(() => (btn.innerHTML = COPY_SVG), 1200); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+    } else fallbackCopy(text, done);
+  }));
+
+  // fade the new page in
+  article.classList.remove("anim"); toc.classList.remove("anim");
+  void article.offsetWidth;
+  article.classList.add("anim"); toc.classList.add("anim");
+
+  markActive();
+  document.body.classList.remove("side-open");
+  window.scrollTo(0, 0);
+  spy();
+}
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {}
+  ta.remove();
+}
+
+function scrollToId(id) {
+  const el = document.getElementById(id);
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 20, behavior: "smooth" });
+}
+
+function spy() {
+  const links = [...toc.querySelectorAll("a")];
+  if (!links.length) return;
+  let active = links[0];
+  for (const a of links) {
+    const el = document.getElementById(a.dataset.target);
+    if (el && el.getBoundingClientRect().top < 120) active = a;
+  }
+  links.forEach(a => a.classList.toggle("on", a === active));
+}
+
+/* theme */
+function setTheme(t) {
+  document.documentElement.classList.toggle("dark", t === "dark");
+  document.querySelectorAll(".theme-switch button").forEach(b => b.classList.toggle("on", b.dataset.theme === t));
+  try { localStorage.setItem("soda-theme", t); } catch (e) {}
+}
+document.querySelectorAll(".theme-switch button").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
+let saved = null;
+try { saved = localStorage.getItem("soda-theme"); } catch (e) {}
+setTheme(saved || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+
+/* sidebar */
+document.getElementById("collapse").addEventListener("click", () => {
+  if (innerWidth <= 860) document.body.classList.remove("side-open");
+  else document.body.classList.add("collapsed");
+});
+document.getElementById("openSide").addEventListener("click", () => document.body.classList.remove("collapsed"));
+document.getElementById("menuBtn").addEventListener("click", () => document.body.classList.add("side-open"));
+document.getElementById("scrim").addEventListener("click", () => document.body.classList.remove("side-open"));
+document.getElementById("search").addEventListener("input", e => buildNav(e.target.value));
+
+window.addEventListener("hashchange", render);
+window.addEventListener("scroll", spy, { passive: true });
+buildNav();
+render();
+</script>
+</body>
+</html>
