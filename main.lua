@@ -169,6 +169,19 @@ local function Val(v)
     return v
 end
 
+-- DefaultSize / SetSize: "80%", 80 (percent) or 0.8 (multiplier). 100% = the normal size.
+local function ParseSize(v)
+    local n
+    if type(v) == "string" then
+        n = tonumber((v:gsub("%%", ""):gsub("%s", "")))
+        if n then n = n / 100 end
+    elseif type(v) == "number" then
+        n = v > 3 and v / 100 or v
+    end
+    if not n or n ~= n then return 1 end
+    return math.clamp(n, 0.25, 3)
+end
+
 local function Opt(o)
     if type(o) == "string" then return { Title = o } end
     return o or {}
@@ -2201,15 +2214,24 @@ function Soda:_BuildWindow(cfg)
     local Scale = Create("UIScale", { Parent = Main })
     Window._scale = Scale
 
-    local baseScale = 1
+    -- final scale = default size for this screen * userScale (DefaultSize / resizing),
+    -- never bigger than the screen and never smaller than 25% of the window
+    local userScale = (override and override.UserScale) or ParseSize(cfg.DefaultSize)
+    local baseScale, defaultFit, minScale, maxScale = 1, 1, 0.25, 1
+    local function ClampScale(v)
+        return math.clamp(v, minScale, maxScale)
+    end
     local function UpdateScale()
         local vp = workspace.CurrentCamera.ViewportSize
         local fit = math.min((vp.X - 30) / W, (vp.Y - 30) / H)
         if IsMobile then
-            baseScale = math.clamp(fit * 0.8, 0.35, 0.7) -- smaller on phones / tablets
+            defaultFit = math.clamp(fit * 0.8, 0.35, 0.7) -- smaller on phones / tablets
         else
-            baseScale = math.clamp(fit, 0.45, 1)
+            defaultFit = math.clamp(fit, 0.45, 1)
         end
+        maxScale = math.max(fit, defaultFit)
+        minScale = math.min(0.25, defaultFit)
+        baseScale = ClampScale(defaultFit * userScale)
         if Window.Visible then Scale.Scale = baseScale end
     end
     UpdateScale()
@@ -2457,6 +2479,69 @@ function Soda:_BuildWindow(cfg)
                     obj:Destroy()
                     table.remove(particles, i)
                 end
+            end
+        end))
+    end
+
+    --// Resize handles (top-left + bottom-right): small curved lines in the accent color.
+    -- Dragging them scales the whole window (everything shrinks / grows together).
+    local resizable = cfg.Resizable ~= false
+    if resizable then
+        local function Handle(corner)
+            local tl = corner == "TL"
+            local anchor = tl and Vector2.new(0, 0) or Vector2.new(1, 1)
+            local Clip = Create("Frame", {
+                Parent = Main, AnchorPoint = anchor, Position = tl and UDim2.fromOffset(5, 5) or UDim2.new(1, -5, 1, -5),
+                Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 55,
+            })
+            local Arc = Create("Frame", {
+                Parent = Clip, AnchorPoint = anchor, Position = tl and UDim2.fromScale(0, 0) or UDim2.fromScale(1, 1),
+                Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ZIndex = 55, Corner(9),
+            })
+            local ArcStroke = Create("UIStroke", {
+                Parent = Arc, Color = Theme.Accent, Thickness = 2, Transparency = 0.55,
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            })
+            local Hit = Create("TextButton", {
+                Parent = Main, AnchorPoint = anchor, Position = tl and UDim2.fromOffset(0, 0) or UDim2.fromScale(1, 1),
+                Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 56,
+            })
+            interactive[#interactive + 1] = Hit -- dragging here resizes, it doesn't move the window
+            return Hit, ArcStroke
+        end
+
+        local resizing, startDist, startScale, center, activeStroke
+        local strokes = {}
+        for _, corner in ipairs({ "TL", "BR" }) do
+            local Hit, ArcStroke = Handle(corner)
+            strokes[#strokes + 1] = ArcStroke
+            Hit.MouseEnter:Connect(function() Tween(ArcStroke, { Transparency = 0.1 }, 0.15) end)
+            Hit.MouseLeave:Connect(function()
+                if activeStroke ~= ArcStroke then Tween(ArcStroke, { Transparency = 0.55 }, 0.2) end
+            end)
+            Hit.InputBegan:Connect(function(input)
+                if not IsDown(input) or not Window.Visible then return end
+                center = Main.AbsolutePosition + Main.AbsoluteSize / 2
+                local pos = Vector2.new(input.Position.X, input.Position.Y)
+                startDist = math.max((pos - center).Magnitude, 1)
+                startScale = Scale.Scale
+                resizing, activeStroke = true, ArcStroke
+                Tween(ArcStroke, { Transparency = 0 }, 0.1)
+            end)
+        end
+        Window:_connect(UserInputService.InputChanged:Connect(function(input)
+            if not resizing or not IsMove(input) then return end
+            local pos = Vector2.new(input.Position.X, input.Position.Y)
+            local new = ClampScale(startScale * (pos - center).Magnitude / startDist)
+            baseScale = new
+            userScale = new / defaultFit
+            Scale.Scale = new
+        end))
+        Window:_connect(UserInputService.InputEnded:Connect(function(input)
+            if resizing and IsDown(input) then
+                resizing = false
+                if activeStroke then Tween(activeStroke, { Transparency = 0.55 }, 0.25) end
+                activeStroke = nil
             end
         end))
     end
@@ -3495,6 +3580,7 @@ function Soda:_BuildWindow(cfg)
             Theme = ThemeName, Accent = customAccent, Position = Main.Position,
             AnimatedLines = linesOn, LineStyle = lineStyle, ToggleKey = toggleKey,
             CirclePosition = self._circle and self._circle.Position,
+            UserScale = userScale,
             ActiveTab = table.find(self.Tabs, self.Active),
         }
         for k, v in pairs(changes) do o[k] = v end
@@ -3531,6 +3617,16 @@ function Soda:_BuildWindow(cfg)
 
     function Window:GetLines() return linesOn end
     function Window:GetLineStyle() return lineStyle end
+
+    -- window size: "80%", 80 or 0.8. 100% = normal size. Works with or without Resizable.
+    function Window:SetSize(v)
+        userScale = ParseSize(v)
+        baseScale = ClampScale(defaultFit * userScale)
+        if self.Visible then Tween(Scale, { Scale = baseScale }, 0.25, Enum.EasingStyle.Quint) end
+    end
+    function Window:GetSize() -- percent, e.g. 100
+        return math.floor(userScale * 100 + 0.5)
+    end
 
     --==============================================================--
     --                     SHOW / HIDE / CLOSE                      --
