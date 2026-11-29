@@ -6,7 +6,6 @@ A lightweight, modern Roblox Luau UI library.
 
 > [!WARNING]
 > SodaUI is currently in Beta and under active development. Bugs, issues, and unfinished features may occur—please report any issues you encounter.
-> [!WARNING]
 > SodaUI is heavily inspired by WindUI (https://github.com/Footagesus/WindUI).
 
 ## Documentation & Links
