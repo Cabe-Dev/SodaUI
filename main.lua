@@ -158,6 +158,17 @@ local function Label(props)
 end
 
 -- Allows Tab:Label("text") and Tab:Label({ Title = "text" })
+-- Default / Value can be a function: it's called when the element is built, so after a theme
+-- switch (which rebuilds the hub) it shows the current value again.
+local function Val(v)
+    if type(v) == "function" then
+        local ok, r = pcall(v)
+        if ok then return r end
+        return nil
+    end
+    return v
+end
+
 local function Opt(o)
     if type(o) == "string" then return { Title = o } end
     return o or {}
@@ -543,15 +554,6 @@ local function ApplyIcon(img, icon, size)
             img.Visible = false
         end
     end)
-end
-
--- CPU / GPU names from the executor's GetSpecs()
-local function ReadSpecs()
-    local ok, spec = pcall(function() return GetSpecs() end)
-    if ok and type(spec) == "table" then
-        return tostring(spec.cpu or "N/A"), tostring(spec.gpu or "N/A")
-    end
-    return "N/A", "N/A"
 end
 
 --==================================================================--
@@ -1223,7 +1225,7 @@ function TabMethods:Slider(o)
     local inc      = o.Increment or 1
     local suffix   = o.Suffix or ""
     local callback = o.Callback or function() end
-    local value    = math.clamp(o.Default or min, min, max)
+    local value    = math.clamp(Val(o.Default) or min, min, max)
     local height   = desc and 86 or 68
 
     local Row = Create("Frame", {
@@ -1323,7 +1325,7 @@ function TabMethods:Toggle(o)
     local title    = o.Title or o.Name or "Toggle"
     local desc     = o.Desc or o.Description
     local callback = o.Callback or function() end
-    local value    = o.Default == true
+    local value    = Val(o.Default) == true
     local height   = desc and 64 or 50
 
     local Row = Create("TextButton", {
@@ -1397,7 +1399,7 @@ function TabMethods:Keybind(o)
     local window   = self._window
     local title    = o.Title or o.Name or "Keybind"
     local desc     = o.Desc or o.Description
-    local value    = o.Value or o.Default or "None"
+    local value    = Val(o.Value) or Val(o.Default) or "None"
     local callback = o.Callback or function() end
     local locked   = o.Locked == true
     local height   = desc and 64 or 50
@@ -1491,7 +1493,7 @@ function TabMethods:Colorpicker(o)
     local window   = self._window
     local title    = o.Title or o.Name or "Colorpicker"
     local desc     = o.Desc or o.Description
-    local color    = o.Default or Color3.new(1, 1, 1)
+    local color    = Val(o.Default) or Color3.new(1, 1, 1)
     local hasAlpha = o.Transparency ~= nil
     local alpha    = o.Transparency or 0
     local callback = o.Callback or function() end
@@ -1657,7 +1659,7 @@ function TabMethods:Dropdown(o)
     local title    = o.Title or o.Name or "Dropdown"
     local desc     = o.Desc or o.Description
     local values   = o.Values or {}
-    local value    = o.Default or values[1]
+    local value    = Val(o.Default) or values[1]
     local callback = o.Callback or function() end
     local headH    = desc and 64 or 50
     local optH, gap = 34, 6
@@ -2031,7 +2033,7 @@ local function Wrap(real)
             local r = rawget(t, "__real")
             if r == nil then return nil end
             local v = r[k]
-            -- tab fields (Window.Settings, Window.GameTab) are wrapped too, so elements added to them survive rebuilds
+            -- tab fields (Window.GameTab) are wrapped too, so elements added to them survive rebuilds
             if type(v) == "table" and getmetatable(v) == TabMethods then
                 local fields = rawget(t, "__fields")
                 if not fields then
@@ -3481,34 +3483,10 @@ function Soda:_BuildWindow(cfg)
     end
 
     --==============================================================--
-    --                          SETTINGS                            --
+    --                 THEME / ACCENT / KEY FUNCTIONS               --
     --==============================================================--
-    local Settings = Window:Tab({ Title = "Settings", Icon = "settings", LayoutOrder = 9999, _builtin = true })
-    Window.Settings = Settings
+    -- (No built-in Settings tab: make your own with these. See the docs: "Premade Settings Tab")
 
-    local setcap = setfpscap or set_fps_cap or (syn and syn.set_fps_cap)
-    local currentCap = 60
-    pcall(function()
-        local v = getfpscap and getfpscap()
-        if v and v >= 30 then currentCap = math.min(math.floor(v), 250) end
-    end)
-    Settings:Toggle({
-        Title = "Animated Lines",
-        Desc = "Flowing lines in the top bar.",
-        Default = linesOn,
-        Callback = function(v)
-            Window:SetLines(v)
-        end,
-    })
-    Settings:Dropdown({
-        Title = "Line Style",
-        Desc = "Changes how the animated lines look.",
-        Values = { "Connected", "Smooth" },
-        Default = lineStyle,
-        Callback = function(v)
-            Window:SetLineStyle(v)
-        end,
-    })
     -- rebuilds the hub with new settings (theme / accent), keeping everything else as it was
     function Window:_rebuild(changes)
         if self._switching then return end -- ignore extra clicks while this window fades out
@@ -3517,6 +3495,7 @@ function Soda:_BuildWindow(cfg)
             Theme = ThemeName, Accent = customAccent, Position = Main.Position,
             AnimatedLines = linesOn, LineStyle = lineStyle, ToggleKey = toggleKey,
             CirclePosition = self._circle and self._circle.Position,
+            ActiveTab = table.find(self.Tabs, self.Active),
         }
         for k, v in pairs(changes) do o[k] = v end
         Soda._override = o
@@ -3527,9 +3506,19 @@ function Soda:_BuildWindow(cfg)
         end)
     end
 
+    function Window:SetTheme(name)
+        if not Themes[name] then
+            warn('[Soda] Unknown theme "' .. tostring(name) .. '"')
+            return
+        end
+        self:_rebuild({ Theme = name, Accent = false }) -- picking a theme resets the custom accent
+    end
+    function Window:GetTheme() return ThemeName end
+
     function Window:SetAccent(color)
         self:_rebuild({ Accent = color })
     end
+    function Window:GetAccent() return Theme.Accent end
 
     function Window:SetToggleKey(key)
         if type(key) == "string" then key = Enum.KeyCode[key] end
@@ -3538,74 +3527,10 @@ function Soda:_BuildWindow(cfg)
             if self._bindToggle then self:_bindToggle() end
         end
     end
+    function Window:GetToggleKey() return toggleKey end
 
-    Settings:Dropdown({
-        Title = "Theme",
-        Desc = "Changes the color theme of the hub.",
-        Values = { "Default", "Dark", "Red", "Orange", "Blue", "Yellow", "Cyan", "Sakura", "Moonlit" },
-        Default = ThemeName,
-        Callback = function(v)
-            Window:_rebuild({ Theme = v, Accent = false }) -- picking a theme resets the custom accent
-        end,
-    })
-    Settings:Colorpicker({
-        Title = "Accent Color",
-        Desc = "Pick any color for the accent.",
-        Default = Theme.Accent,
-        Callback = function(color)
-            Window:SetAccent(color)
-        end,
-    })
-    Settings:Keybind({
-        Title = "Keybind",
-        Desc = "Keybind to open / hide the UI.",
-        Value = toggleKey.Name,
-        Callback = function(v)
-            Window:SetToggleKey(Enum.KeyCode[v])
-        end,
-    })
-    Settings:Input({
-        Title = "Input",
-        Desc = "Whatever you type here is printed in the console.",
-        Value = "",
-        InputIcon = "pencil",
-        Type = "Input",
-        Placeholder = "Enter text...",
-        Callback = function(input)
-            print("text entered: " .. input)
-        end,
-    })
-    Settings:Slider({
-        Title = "FPS Cap",
-        Desc = setcap and "Caps your FPS at the selected value." or "Your executor does not support setfpscap.",
-        Min = 30, Max = 250, Default = cfg.DefaultFPS or currentCap, Increment = 1,
-        Callback = function(v)
-            if setcap then setcap(v) end
-        end,
-    })
-    local cpuName, gpuName = ReadSpecs()
-    local FpsLabel = Settings:Label({
-        Title = "FPS: ...",
-        Button = false,
-    })
-    local CpuLabel = Settings:Label({
-        Title = "CPU: " .. cpuName,
-        Button = false,
-    })
-    local GpuLabel = Settings:Label({
-        Title = "GPU: " .. gpuName,
-        Button = false,
-    })
-
-    local frames, last = 0, os.clock()
-    Window:_connect(RunService.RenderStepped:Connect(function()
-        frames += 1
-        local now = os.clock()
-        if now - last >= 0.5 then
-            FpsLabel:Set("FPS: " .. math.floor(frames / (now - last) + 0.5))
-            frames, last = 0, now
-        end
-    end))
+    function Window:GetLines() return linesOn end
+    function Window:GetLineStyle() return lineStyle end
 
     --==============================================================--
     --                     SHOW / HIDE / CLOSE                      --
@@ -3643,6 +3568,7 @@ function Soda:_BuildWindow(cfg)
     function Window:Destroy()
         if self._destroyed then return end
         self._destroyed = true
+        self.Destroyed = true
         for _, c in ipairs(conns) do c:Disconnect() end
         for _, tw in ipairs(loopTweens) do tw:Cancel() end
         pcall(ContextActionService.UnbindAction, ContextActionService, TOGGLE_ACTION)
@@ -3775,10 +3701,12 @@ function Soda:_BuildWindow(cfg)
     --                      STARTUP ANIMATION                       --
     --==============================================================--
     if override then
-        -- theme switch: skip the intro, reopen where it was on the Settings tab
+        -- theme switch: skip the intro, reopen on the tab that was open
+        -- (deferred: your tabs are re-added right after this window is built)
         Main.Position = override.Position
-        Window:SelectTab(Settings)
         SafeDefer(function()
+            local tab = override.ActiveTab and Window.Tabs[override.ActiveTab]
+            if tab then Window:SelectTab(tab) end
             Window:Show()
             ready = true
         end)
