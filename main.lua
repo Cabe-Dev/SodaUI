@@ -75,8 +75,17 @@ local Themes = {
     Moonlit = {
         Accent = rgb(200, 45, 60), StrokeHover = rgb(110, 40, 48), Tint = rgb(50, 18, 22), Shine = rgb(255, 120, 130),
         Heart = rgb(200, 30, 45), OnAccent = rgb(245, 235, 235), Effect = "Blood", Particle = rgb(150, 10, 20),
-        Background = rgb(14, 10, 11), Sidebar = rgb(16, 11, 12), Card = rgb(22, 15, 16), CardHover = rgb(30, 19, 21),
+        Background = rgb(14, 7, 9), Sidebar = rgb(16, 11, 12), Card = rgb(22, 15, 16), CardHover = rgb(30, 19, 21),
         Inner = rgb(17, 12, 13), Box = rgb(32, 21, 23), Stroke = rgb(48, 28, 31), WelcomeBase = rgb(20, 13, 14),
+    },
+    -- Apple: frosted glass (see-through surfaces + background blur), iOS dark-mode colors
+    Apple = {
+        Glass = true,
+        Accent = rgb(10, 132, 255), StrokeHover = rgb(90, 150, 220), Tint = rgb(30, 50, 80), Shine = rgb(200, 228, 255),
+        Heart = rgb(255, 69, 58), OnAccent = rgb(255, 255, 255), LogoTop = rgb(255, 255, 255),
+        Text = rgb(255, 255, 255), SubText = rgb(160, 160, 168),
+        Background = rgb(28, 28, 32), Sidebar = rgb(40, 40, 46), Card = rgb(58, 58, 64), CardHover = rgb(74, 74, 80),
+        Inner = rgb(46, 46, 52), Box = rgb(84, 84, 90), Stroke = rgb(250, 250, 252), WelcomeBase = rgb(44, 44, 50),
     },
 }
 
@@ -185,6 +194,39 @@ end
 local function Opt(o)
     if type(o) == "string" then return { Title = o } end
     return o or {}
+end
+
+-- Glass themes (Apple): makes theme-colored surfaces see-through and strokes into soft
+-- white hairlines. Watches the whole tree, so popups / dropdowns / notifications get it too.
+local WHITE = Color3.new(1, 1, 1)
+local function GlassAlpha(obj)
+    local c = obj.BackgroundColor3
+    if c == Theme.Background then return 0.3
+    elseif c == Theme.Sidebar then return 0.6
+    elseif c == Theme.Card or c == Theme.CardHover then return 0.45
+    elseif c == Theme.Inner or c == Theme.Box then return 0.5
+    elseif c == Theme.Stroke then return 0.88
+    elseif c == WHITE and obj:FindFirstChildOfClass("UIGradient") then return 0.35 -- welcome card
+    end
+end
+
+local function GlassApply(obj)
+    if not Theme.Glass or not obj.Parent then return end
+    if obj:IsA("GuiObject") then
+        if obj.BackgroundTransparency == 0 then
+            local a = GlassAlpha(obj)
+            if a then obj.BackgroundTransparency = a end
+        end
+    elseif obj:IsA("UIStroke") then
+        if obj.Color == Theme.Stroke and obj.Transparency == 0 then obj.Transparency = 0.8 end
+    end
+end
+
+local function Glassify(root)
+    GlassApply(root)
+    for _, d in ipairs(root:GetDescendants()) do GlassApply(d) end
+    -- deferred: children (gradients, strokes) are often added right after their parent
+    root.DescendantAdded:Connect(function(d) task.defer(GlassApply, d) end)
 end
 
 --==================================================================--
@@ -594,6 +636,7 @@ local function GetNotifyHolder()
             SortOrder = Enum.SortOrder.LayoutOrder,
         }),
     })
+    Glassify(NotifyHolder)
     return NotifyHolder
 end
 
@@ -2162,6 +2205,13 @@ function Soda:_BuildWindow(cfg)
     pcall(function() if syn and syn.protect_gui then syn.protect_gui(Gui) end end)
     Gui.Parent = Parent
     Window.Gui = Gui
+    Glassify(Gui)
+
+    -- glass themes blur the game behind the hub while it's open
+    local Lighting = game:GetService("Lighting")
+    local oldBlur = Lighting:FindFirstChild("SodaGlassBlur")
+    if oldBlur then oldBlur:Destroy() end
+    local GlassBlur = Theme.Glass and Create("BlurEffect", { Parent = Lighting, Name = "SodaGlassBlur", Size = 0 }) or nil
 
     -- "SodaLogo" = the built-in split logo, anything else = Lucide / rbxassetid / png icon
     local IconName = cfg.Icon or "SodaLogo"
@@ -3644,6 +3694,7 @@ function Soda:_BuildWindow(cfg)
         Scale.Scale = baseScale * 0.92
         Tween(Main, { GroupTransparency = 0 }, 0.35, Enum.EasingStyle.Quint)
         Tween(Scale, { Scale = baseScale }, 0.45, Enum.EasingStyle.Back)
+        if GlassBlur then Tween(GlassBlur, { Size = 14 }, 0.35, Enum.EasingStyle.Quint) end
     end
 
     function Window:Hide()
@@ -3652,6 +3703,7 @@ function Soda:_BuildWindow(cfg)
         self.Visible = false
         Tween(Main, { GroupTransparency = 1 }, 0.25)
         Tween(Scale, { Scale = baseScale * 0.92 }, 0.25)
+        if GlassBlur then Tween(GlassBlur, { Size = 0 }, 0.25) end
         SafeDelay(0.26, function()
             if visToken == token then Main.Visible = false end
         end)
@@ -3669,6 +3721,7 @@ function Soda:_BuildWindow(cfg)
         for _, tw in ipairs(loopTweens) do tw:Cancel() end
         pcall(ContextActionService.UnbindAction, ContextActionService, TOGGLE_ACTION)
         Gui:Destroy()
+        if GlassBlur then GlassBlur:Destroy() end
         if Env.__SodaWindow == self then Env.__SodaWindow = nil end
     end
     Env.__SodaWindow = Window
