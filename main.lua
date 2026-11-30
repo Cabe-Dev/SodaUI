@@ -196,29 +196,48 @@ local function Opt(o)
     return o or {}
 end
 
--- Glass themes (Apple): makes theme-colored surfaces see-through and strokes into soft
--- white hairlines. Watches the whole tree, so popups / dropdowns / notifications get it too.
+-- Glass themes (Apple): theme-colored surfaces become see-through, corners get rounder and
+-- every border turns into a light "rim" that catches light on the top-left / bottom-right
+-- corners like Apple's glass. Watches the whole tree, so popups / dropdowns / notifications
+-- get it too. (The real blur behind the window is done in _BuildWindow, see GLASS BLUR.)
 local WHITE = Color3.new(1, 1, 1)
 local function GlassAlpha(obj)
     local c = obj.BackgroundColor3
-    if c == Theme.Background then return 0.3
-    elseif c == Theme.Sidebar then return 0.6
-    elseif c == Theme.Card or c == Theme.CardHover then return 0.45
-    elseif c == Theme.Inner or c == Theme.Box then return 0.5
-    elseif c == Theme.Stroke then return 0.88
-    elseif c == WHITE and obj:FindFirstChildOfClass("UIGradient") then return 0.35 -- welcome card
+    if c == Theme.Background then return 0.38
+    elseif c == Theme.Sidebar then return 0.75
+    elseif c == Theme.Card or c == Theme.CardHover then return 0.55
+    elseif c == Theme.Inner or c == Theme.Box then return 0.6
+    elseif c == Theme.Stroke then return 0.9
+    elseif c == WHITE and obj:FindFirstChildOfClass("UIGradient") then return 0.4 -- welcome card
     end
 end
 
+-- bright at the two lit corners, almost gone along the middle of the edges
+local RIM = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.1),
+    NumberSequenceKeypoint.new(0.22, 0.7),
+    NumberSequenceKeypoint.new(0.5, 0.93),
+    NumberSequenceKeypoint.new(0.78, 0.72),
+    NumberSequenceKeypoint.new(1, 0.35),
+})
+
 local function GlassApply(obj)
-    if not Theme.Glass or not obj.Parent then return end
+    if not Theme.Glass or not obj.Parent or obj:GetAttribute("SodaGlass") then return end
+    obj:SetAttribute("SodaGlass", true)
     if obj:IsA("GuiObject") then
         if obj.BackgroundTransparency == 0 then
             local a = GlassAlpha(obj)
             if a then obj.BackgroundTransparency = a end
         end
+    elseif obj:IsA("UICorner") then
+        local r = obj.CornerRadius
+        if r.Scale == 0 and r.Offset >= 6 and r.Offset <= 30 then
+            obj.CornerRadius = UDim.new(0, math.floor(r.Offset * 1.4 + 0.5))
+        end
     elseif obj:IsA("UIStroke") then
-        if obj.Color == Theme.Stroke and obj.Transparency == 0 then obj.Transparency = 0.8 end
+        if obj.Color == Theme.Stroke and not obj:FindFirstChildOfClass("UIGradient") then
+            Create("UIGradient", { Parent = obj, Rotation = 35, Transparency = RIM })
+        end
     end
 end
 
@@ -2207,12 +2226,6 @@ function Soda:_BuildWindow(cfg)
     Window.Gui = Gui
     Glassify(Gui)
 
-    -- glass themes blur the game behind the hub while it's open
-    local Lighting = game:GetService("Lighting")
-    local oldBlur = Lighting:FindFirstChild("SodaGlassBlur")
-    if oldBlur then oldBlur:Destroy() end
-    local GlassBlur = Theme.Glass and Create("BlurEffect", { Parent = Lighting, Name = "SodaGlassBlur", Size = 0 }) or nil
-
     -- "SodaLogo" = the built-in split logo, anything else = Lucide / rbxassetid / png icon
     local IconName = cfg.Icon or "SodaLogo"
     local useSoda = type(IconName) ~= "string" or IconName == "" or IconName:lower():gsub("%s", "") == "sodalogo"
@@ -2534,66 +2547,235 @@ function Soda:_BuildWindow(cfg)
     end
 
     --// Resize handles (top-left + bottom-right): small curved lines in the accent color.
-    -- Dragging them scales the whole window (everything shrinks / grows together).
+    -- Dragging one scales the whole window like a real OS window: the OPPOSITE corner stays
+    -- pinned, the grabbed corner follows the cursor, and the size eases smoothly into place.
+    -- A "%" pill shows the size while resizing. Double-click a handle = back to 100%.
     local resizable = cfg.Resizable ~= false
     if resizable then
-        local function Handle(corner)
-            local tl = corner == "TL"
-            local anchor = tl and Vector2.new(0, 0) or Vector2.new(1, 1)
+        local DIAG = Vector2.new(W, H)
+        local DIAG2 = DIAG.X * DIAG.X + DIAG.Y * DIAG.Y
+
+        local function Handle(rx, by)
+            local anchor = Vector2.new(rx, by)
             local Clip = Create("Frame", {
-                Parent = Main, AnchorPoint = anchor, Position = tl and UDim2.fromOffset(5, 5) or UDim2.new(1, -5, 1, -5),
+                Parent = Main, AnchorPoint = anchor,
+                Position = UDim2.new(rx, rx == 1 and -5 or 5, by, by == 1 and -5 or 5),
                 Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 55,
             })
             local Arc = Create("Frame", {
-                Parent = Clip, AnchorPoint = anchor, Position = tl and UDim2.fromScale(0, 0) or UDim2.fromScale(1, 1),
+                Parent = Clip, AnchorPoint = anchor, Position = UDim2.fromScale(rx, by),
                 Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ZIndex = 55, Corner(9),
             })
             local ArcStroke = Create("UIStroke", {
                 Parent = Arc, Color = Theme.Accent, Thickness = 2, Transparency = 0.55,
                 ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
             })
+            -- top-right stays small so it never covers the close button
+            local hs = (rx == 1 and by == 0) and 16 or (IsMobile and 34 or 24)
             local Hit = Create("TextButton", {
-                Parent = Main, AnchorPoint = anchor, Position = tl and UDim2.fromOffset(0, 0) or UDim2.fromScale(1, 1),
-                Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 56,
+                Parent = Main, AnchorPoint = anchor, Position = UDim2.fromScale(rx, by),
+                Size = UDim2.fromOffset(hs, hs),
+                BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 56,
             })
             interactive[#interactive + 1] = Hit -- dragging here resizes, it doesn't move the window
             return Hit, ArcStroke
         end
 
-        local resizing, startDist, startScale, center, activeStroke
-        local strokes = {}
-        for _, corner in ipairs({ "TL", "BR" }) do
-            local Hit, ArcStroke = Handle(corner)
-            strokes[#strokes + 1] = ArcStroke
+        -- size readout
+        local SizePill = Create("CanvasGroup", {
+            Parent = Main, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(84, 34), BackgroundColor3 = Theme.Box, GroupTransparency = 1, ZIndex = 60,
+            Corner(999), Stroke(),
+        })
+        local SizeText = Label({
+            Parent = SizePill, Size = UDim2.fromScale(1, 1), Text = "100%", Font = Enum.Font.GothamBold,
+            TextSize = 15, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 61,
+        })
+
+        local resizing, springing, activeStroke = false, false, nil
+        local sign, fixed, grab, startPos, startCenter, targetScale
+
+        local function Release()
+            resizing = false
+            if activeStroke then Tween(activeStroke, { Transparency = 0.55 }, 0.25) end
+            activeStroke = nil
+            Tween(SizePill, { GroupTransparency = 1 }, 0.35)
+        end
+
+        for _, c in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+            local rx, by = c[1], c[2]
+            local Hit, ArcStroke = Handle(rx, by)
+            local lastClick = 0
             Hit.MouseEnter:Connect(function() Tween(ArcStroke, { Transparency = 0.1 }, 0.15) end)
             Hit.MouseLeave:Connect(function()
                 if activeStroke ~= ArcStroke then Tween(ArcStroke, { Transparency = 0.55 }, 0.2) end
             end)
             Hit.InputBegan:Connect(function(input)
                 if not IsDown(input) or not Window.Visible then return end
-                center = Main.AbsolutePosition + Main.AbsoluteSize / 2
-                local pos = Vector2.new(input.Position.X, input.Position.Y)
-                startDist = math.max((pos - center).Magnitude, 1)
-                startScale = Scale.Scale
-                resizing, activeStroke = true, ArcStroke
+                if os.clock() - lastClick < 0.3 then -- double-click: reset size
+                    lastClick = 0
+                    springing = false
+                    Window:SetSize(100)
+                    return
+                end
+                lastClick = os.clock()
+                local s = Scale.Scale
+                sign = Vector2.new(rx * 2 - 1, by * 2 - 1) -- center -> grabbed corner
+                startCenter = Main.AbsolutePosition + Main.AbsoluteSize / 2
+                startPos = Main.Position
+                fixed = startCenter - sign * DIAG * s / 2 -- the corner that stays put
+                local corner = startCenter + sign * DIAG * s / 2
+                grab = Vector2.new(input.Position.X, input.Position.Y) - corner
+                targetScale = s
+                resizing, springing, activeStroke = true, true, ArcStroke
                 Tween(ArcStroke, { Transparency = 0 }, 0.1)
+                Tween(SizePill, { GroupTransparency = 0 }, 0.15)
             end)
         end
+
         Window:_connect(UserInputService.InputChanged:Connect(function(input)
             if not resizing or not IsMove(input) then return end
-            local pos = Vector2.new(input.Position.X, input.Position.Y)
-            local new = ClampScale(startScale * (pos - center).Magnitude / startDist)
-            baseScale = new
-            userScale = new / defaultFit
-            Scale.Scale = new
+            -- project the dragged corner onto the window's diagonal -> uniform scale
+            local v = (Vector2.new(input.Position.X, input.Position.Y) - grab - fixed) * sign
+            targetScale = ClampScale((v.X * DIAG.X + v.Y * DIAG.Y) / DIAG2)
         end))
         Window:_connect(UserInputService.InputEnded:Connect(function(input)
-            if resizing and IsDown(input) then
-                resizing = false
-                if activeStroke then Tween(activeStroke, { Transparency = 0.55 }, 0.25) end
-                activeStroke = nil
-            end
+            if resizing and IsDown(input) then Release() end
         end))
+        Window:_connect(RunService.RenderStepped:Connect(function(dt)
+            if not springing then return end
+            if not Window.Visible then springing = false; Release() return end
+            local s = Scale.Scale + (targetScale - Scale.Scale) * math.min(dt * 18, 1)
+            if not resizing and math.abs(targetScale - s) < 0.0005 then
+                s, springing = targetScale, false
+            end
+            Scale.Scale = s
+            baseScale = s
+            userScale = s / defaultFit
+            local d = fixed + sign * DIAG * s / 2 - startCenter
+            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+            SizeText.Text = math.floor(userScale * 100 + 0.5) .. "%"
+        end))
+    end
+
+    --// GLASS BLUR (glass themes): real frosted blur behind the window only, not the whole screen.
+    -- Nearly invisible Glass-material parts sit right in front of the camera, shaped exactly like
+    -- the window (2 rectangles + 4 discs = rounded corners); with a DepthOfField effect Roblox
+    -- renders the world behind Glass blurred. Needs graphics quality ~8+ to show the blur;
+    -- on lower settings you still get the see-through glass look.
+    local GlassBlur
+    if Theme.Glass then
+        local Lighting = game:GetService("Lighting")
+        for _, name in ipairs({ "SodaGlassDoF", "SodaGlassBlur" }) do
+            local old = Lighting:FindFirstChild(name)
+            if old then old:Destroy() end
+        end
+        local cam0 = workspace.CurrentCamera
+        local oldParts = cam0 and cam0:FindFirstChild("SodaGlass")
+        if oldParts then oldParts:Destroy() end
+
+        local DoF = Create("DepthOfFieldEffect", {
+            Name = "SodaGlassDoF", FarIntensity = 0, InFocusRadius = 0.1, NearIntensity = 1, Enabled = false,
+        })
+        local Folder = Create("Folder", { Name = "SodaGlass" })
+        local function Piece(cylinder)
+            local p = Create("Part", {
+                Parent = Folder, Material = Enum.Material.Glass, Color = Color3.new(0, 0, 0),
+                Transparency = 0.98, Size = Vector3.new(1, 1, 1), Anchored = true, CanCollide = false,
+                CanQuery = false, CanTouch = false, CastShadow = false,
+            })
+            Create("SpecialMesh", { Parent = p, MeshType = cylinder and Enum.MeshType.Cylinder or Enum.MeshType.Brick })
+            return p
+        end
+        local rects = { Piece(false), Piece(false) }
+        local discs = { Piece(true), Piece(true), Piece(true), Piece(true) }
+        local MainCorner = Main:FindFirstChildOfClass("UICorner")
+        local DIST = 0.001
+        local on = false
+        local otherDoF = {}
+
+        local function Update()
+            local cam = workspace.CurrentCamera
+            if not cam then return end
+            if Folder.Parent ~= cam then Folder.Parent = cam end
+            local cf = cam.CFrame
+            local function P(x, y)
+                local ray = cam:ScreenPointToRay(x, y)
+                return ray.Origin + ray.Direction * DIST
+            end
+            local pos, size = Main.AbsolutePosition, Main.AbsoluteSize
+            local r = math.min((MainCorner and MainCorner.CornerRadius.Offset or 10) * Scale.Scale, size.X / 2, size.Y / 2)
+            local x1, y1, x2, y2 = pos.X, pos.Y, pos.X + size.X, pos.Y + size.Y
+            local function Rect(part, ax, ay, bx, by)
+                local tl, tr, br = P(ax, ay), P(bx, ay), P(bx, by)
+                part.CFrame = CFrame.fromMatrix((tl + br) / 2, cf.XVector, cf.YVector, cf.ZVector)
+                part.Mesh.Scale = Vector3.new((tr - tl).Magnitude, (tr - br).Magnitude, 0)
+            end
+            Rect(rects[1], x1 + r, y1, x2 - r, y2)
+            Rect(rects[2], x1, y1 + r, x2, y2 - r)
+            local centers = { { x1 + r, y1 + r }, { x2 - r, y1 + r }, { x1 + r, y2 - r }, { x2 - r, y2 - r } }
+            for i, c in ipairs(centers) do
+                local mid = P(c[1], c[2])
+                local dia = (P(c[1] + r, c[2]) - P(c[1] - r, c[2])).Magnitude
+                -- cylinder axis = X, pointed at the camera so it looks like a flat disc
+                discs[i].CFrame = CFrame.fromMatrix(mid, cf.ZVector, cf.YVector)
+                discs[i].Mesh.Scale = Vector3.new(0, dia, dia)
+            end
+        end
+
+        local function Set(state)
+            if state == on then return end
+            on = state
+            if state then
+                -- other DepthOfField effects would fight ours: pause them while the hub is open
+                for _, e in ipairs(Lighting:GetChildren()) do
+                    if e:IsA("DepthOfFieldEffect") and e ~= DoF and e.Enabled then
+                        otherDoF[e] = true
+                        e.Enabled = false
+                    end
+                end
+                DoF.Parent = Lighting
+                DoF.Enabled = true
+                Update()
+            else
+                DoF.Enabled = false
+                DoF.Parent = nil
+                Folder.Parent = nil
+                for e in pairs(otherDoF) do
+                    if e.Parent then e.Enabled = true end
+                end
+                table.clear(otherDoF)
+            end
+        end
+
+        Window:_connect(RunService.RenderStepped:Connect(function()
+            if on then Update() end
+        end))
+        GlassBlur = {
+            Set = Set,
+            Destroy = function()
+                Set(false)
+                DoF:Destroy()
+                Folder:Destroy()
+            end,
+        }
+
+        -- glass sheen: soft light falling on the top of the pane, a faint reflection at the bottom
+        local Sheen = Create("Frame", {
+            Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 45,
+            Create("UIGradient", {
+                Rotation = 90,
+                Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 0.86),
+                    NumberSequenceKeypoint.new(0.18, 0.97),
+                    NumberSequenceKeypoint.new(0.4, 1),
+                    NumberSequenceKeypoint.new(0.85, 1),
+                    NumberSequenceKeypoint.new(1, 0.95),
+                }),
+            }),
+        })
+        Sheen:SetAttribute("SodaGlass", true) -- keep it out of the surface pass
+        Sheen.Parent = Main
     end
 
     -- Inner border (drawn on top, inside the canvas so it isn't clipped)
@@ -3694,7 +3876,7 @@ function Soda:_BuildWindow(cfg)
         Scale.Scale = baseScale * 0.92
         Tween(Main, { GroupTransparency = 0 }, 0.35, Enum.EasingStyle.Quint)
         Tween(Scale, { Scale = baseScale }, 0.45, Enum.EasingStyle.Back)
-        if GlassBlur then Tween(GlassBlur, { Size = 14 }, 0.35, Enum.EasingStyle.Quint) end
+        if GlassBlur then GlassBlur.Set(true) end
     end
 
     function Window:Hide()
@@ -3703,9 +3885,11 @@ function Soda:_BuildWindow(cfg)
         self.Visible = false
         Tween(Main, { GroupTransparency = 1 }, 0.25)
         Tween(Scale, { Scale = baseScale * 0.92 }, 0.25)
-        if GlassBlur then Tween(GlassBlur, { Size = 0 }, 0.25) end
         SafeDelay(0.26, function()
-            if visToken == token then Main.Visible = false end
+            if visToken == token then
+                Main.Visible = false
+                if GlassBlur then GlassBlur.Set(false) end
+            end
         end)
     end
 
@@ -3721,7 +3905,7 @@ function Soda:_BuildWindow(cfg)
         for _, tw in ipairs(loopTweens) do tw:Cancel() end
         pcall(ContextActionService.UnbindAction, ContextActionService, TOGGLE_ACTION)
         Gui:Destroy()
-        if GlassBlur then GlassBlur:Destroy() end
+        if GlassBlur then GlassBlur.Destroy() end
         if Env.__SodaWindow == self then Env.__SodaWindow = nil end
     end
     Env.__SodaWindow = Window
